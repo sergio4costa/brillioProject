@@ -1,0 +1,38 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "java",
+      "name": "Debug Backend (SQLite)",
+      "request": "launch",
+      "mainClass": "com.brillio.BackendApplication",
+      "projectName": "backend",
+      "cwd": "${workspaceFolder}/backend",
+      "console": "integratedTerminal",
+      "env": {
+        "SERVER_PORT": "8081",
+        "SPRING_DATASOURCE_URL": "jdbc:sqlite:${workspaceFolder}/backend/target/listings-debug.db"
+      }
+    },
+    {
+      "type": "pwa-chrome",
+      "name": "Debug Frontend (Vite)",
+      "request": "launch",
+      "url": "http://127.0.0.1:5174",
+      "webRoot": "${workspaceFolder}/frontend",
+      "sourceMaps": true,
+      "skipFiles": ["<node_internals>/**"],
+      "preLaunchTask": "Frontend: Vite Debug Server"
+    }
+  ],
+  "compounds": [
+    {
+      "name": "Debug Full Stack",
+      "configurations": [
+        "Debug Backend (SQLite)",
+        "Debug Frontend (Vite)"
+      ],
+      "stopAll": true
+    }
+  ]
+}
