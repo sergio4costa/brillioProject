@@ -11,11 +11,15 @@ import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public class SqliteListingRepository implements ListingRepository {
 	private static final String SELECT_COLUMNS = "SELECT id, source, address, city, state, zip, price, "
 			+ "bedrooms, bathrooms, sqft, latitude, longitude, listed_date, status, description FROM listings";
+	private static final String INSERT_LISTING = "INSERT INTO listings (source, id, address, city, state, zip, "
+			+ "price, bedrooms, bathrooms, sqft, latitude, longitude, listed_date, status, description) "
+			+ "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
 	private final JdbcTemplate jdbcTemplate;
 
@@ -48,6 +52,22 @@ public class SqliteListingRepository implements ListingRepository {
 			parameters.add(criteria.keyword().trim());
 		}
 		return jdbcTemplate.query(sql.toString(), this::mapListing, parameters.toArray());
+	}
+
+	@Override
+	public Optional<Listing> findBySourceAndId(String source, String id) {
+		String sql = SELECT_COLUMNS + " WHERE source = ? AND id = ?";
+		List<Listing> listings = jdbcTemplate.query(sql, this::mapListing, source, id);
+		return listings.stream().findFirst();
+	}
+
+	@Override
+	public void insert(Listing listing) {
+		jdbcTemplate.update(INSERT_LISTING,
+				listing.source(), listing.id(), listing.address(), listing.city(), listing.state(), listing.zip(),
+				listing.price(), listing.bedrooms(), listing.bathrooms(), listing.sqft(), listing.latitude(),
+				listing.longitude(), listing.listedDate() == null ? null : listing.listedDate().toString(),
+				listing.status(), listing.description());
 	}
 
 	private Listing mapListing(ResultSet resultSet, int rowNumber) throws SQLException {

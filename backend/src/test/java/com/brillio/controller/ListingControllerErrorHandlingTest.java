@@ -1,7 +1,11 @@
 package com.brillio.controller;
 
 import com.brillio.exception.InvalidListingSearchException;
+import com.brillio.exception.InvalidListingException;
+import com.brillio.exception.ListingAlreadyExistsException;
+import com.brillio.exception.ListingNotFoundException;
 import com.brillio.service.ListingSearchService;
+import com.brillio.service.ListingService;
 import com.brillio.dto.ListingSearchCriteria;
 import com.brillio.dto.ListingSearchPage;
 import com.brillio.dto.ListingSearchResult;
@@ -27,6 +31,8 @@ import static org.hamcrest.Matchers.not;
 import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -41,6 +47,9 @@ class ListingControllerErrorHandlingTest {
 
 	@MockitoBean
 	private ListingSearchService listingSearchService;
+
+	@MockitoBean
+	private ListingService listingService;
 
 	@Test
 	void bindsQueryParametersAndReturnsPagedResults() throws Exception {
@@ -132,5 +141,80 @@ class ListingControllerErrorHandlingTest {
 			.andExpect(MockMvcResultMatchers.jsonPath("$.results[0].listing.id").value("A1"))
 			.andExpect(MockMvcResultMatchers.jsonPath("$.results[0].relevanceScore").value(87.5))
 			.andExpect(MockMvcResultMatchers.jsonPath("$.totalPages").value(1));
+	}
+
+	@Test
+	void returnsListingForCompositeSourceAndId() throws Exception {
+		Listing listing = listing("A1", "MLS_A");
+		when(listingService.findBySourceAndId("MLS_A", "A1")).thenReturn(listing);
+
+		mockMvc.perform(get("/api/listings/MLS_A/A1"))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.id").value("A1"))
+			.andExpect(jsonPath("$.source").value("MLS_A"));
+
+		verify(listingService).findBySourceAndId("MLS_A", "A1");
+	}
+
+	@Test
+	void returnsCreatedListingAfterPost() throws Exception {
+		Listing listing = listing("A1", "MLS_A");
+		when(listingService.create(listing)).thenReturn(listing);
+
+		mockMvc.perform(post("/api/listings")
+				.contentType(MediaType.APPLICATION_JSON)
+				.content(listingJson()))
+			.andExpect(status().isCreated())
+			.andExpect(jsonPath("$.id").value("A1"))
+			.andExpect(jsonPath("$.source").value("MLS_A"));
+
+		verify(listingService).create(eq(listing));
+	}
+
+	@Test
+	void returnsNotFoundForMissingCompositeKey() throws Exception {
+		when(listingService.findBySourceAndId("MLS_A", "MISSING"))
+				.thenThrow(new ListingNotFoundException("Listing not found."));
+
+		mockMvc.perform(get("/api/listings/MLS_A/MISSING"))
+			.andExpect(status().isNotFound())
+			.andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON));
+	}
+
+	@Test
+	void returnsBadRequestForInvalidListing() throws Exception {
+		when(listingService.create(any()))
+				.thenThrow(new InvalidListingException("id must not be blank."));
+
+		mockMvc.perform(post("/api/listings")
+				.contentType(MediaType.APPLICATION_JSON)
+				.content(listingJson()))
+			.andExpect(status().isBadRequest());
+	}
+
+	@Test
+	void returnsConflictForDuplicateListing() throws Exception {
+		when(listingService.create(any()))
+				.thenThrow(new ListingAlreadyExistsException("A listing already exists.", new RuntimeException()));
+
+		mockMvc.perform(post("/api/listings")
+				.contentType(MediaType.APPLICATION_JSON)
+				.content(listingJson()))
+			.andExpect(status().isConflict());
+	}
+
+	private Listing listing(String id, String source) {
+		return new Listing(id, source, "1 Main St", "Austin", "TX", "78701",
+				new BigDecimal("450000"), 3, 2.0, 1200, 30.0, -97.0,
+				LocalDate.parse("2026-09-01"), "active", "Fenced yard");
+	}
+
+	private String listingJson() {
+		return """
+				{"id":"A1","source":"MLS_A","address":"1 Main St","city":"Austin",
+				"state":"TX","zip":"78701","price":450000,"bedrooms":3,"bathrooms":2.0,
+				"sqft":1200,"latitude":30.0,"longitude":-97.0,"listedDate":"2026-09-01",
+				"status":"active","description":"Fenced yard"}
+				""";
 	}
 }

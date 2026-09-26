@@ -2,7 +2,14 @@ package com.brillio.controller;
 
 import com.brillio.dto.ListingSearchCriteria;
 import com.brillio.dto.ListingSearchPage;
+import com.brillio.entity.Listing;
 import com.brillio.service.ListingSearchService;
+import com.brillio.service.ListingService;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -14,9 +21,18 @@ import java.math.BigDecimal;
 @RequestMapping("/api/listings")
 public class ListingController {
 	private final ListingSearchService listingSearchService;
+	private final ListingService listingService;
 
-	public ListingController(ListingSearchService listingSearchService) {
+	public ListingController(ListingSearchService listingSearchService, ListingService listingService) {
 		this.listingSearchService = listingSearchService;
+		this.listingService = listingService;
+	}
+
+	@GetMapping("/{source}/{id}")
+	public Listing findBySourceAndId(
+			@PathVariable String source,
+			@PathVariable String id) {
+		return listingService.findBySourceAndId(source, id);
 	}
 
 	@GetMapping
@@ -33,4 +49,11 @@ public class ListingController {
 		return listingSearchService.search(new ListingSearchCriteria(
 				minPrice, maxPrice, minBedrooms, city, keyword, targetBudget, page, pageSize));
 	}
+
+	@PostMapping
+	@ResponseStatus(HttpStatus.CREATED)
+	public Listing create(@RequestBody Listing listing) {
+		return listingService.create(listing);
+	}
+	
 }

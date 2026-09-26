@@ -12,6 +12,7 @@ import java.math.BigDecimal;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -79,6 +80,24 @@ class SqliteListingRepositoryTest {
 		assertEquals(null, result.bedrooms());
 		assertEquals(null, result.bathrooms());
 		assertEquals(null, result.listedDate());
+	}
+
+	@Test
+	void findsByCompositeSourceAndId() {
+		Optional<Listing> result = repository.findBySourceAndId("MLS_B", "A1");
+
+		assertEquals("A1", result.orElseThrow().id());
+		assertEquals("MLS_B", result.orElseThrow().source());
+		assertEquals(Optional.empty(), repository.findBySourceAndId("MLS_A", "MISSING"));
+	}
+
+	@Test
+	void insertsAndReadsListingByCompositeSourceAndId() {
+		Listing listing = listing("NEW", "MLS_C", "Fairfax", 620000, 4, "Large garden");
+
+		repository.insert(listing);
+
+		assertEquals(Optional.of(listing), repository.findBySourceAndId("MLS_C", "NEW"));
 	}
 
 	private void insert(Listing listing) {
