@@ -19,11 +19,11 @@ results in a paginated table with loading, empty, error, and not-found states.
 
 ```mermaid
 flowchart LR
-	Browser[Browser] --> Frontend[React + MUI frontend]
-	Frontend --> API[Spring Boot REST API]
-	API --> Services[Application services]
-	Services --> Repository[SQLite repository]
-	Repository --> Database[(SQLite database)]
+    Browser[Browser] --> Frontend[React + MUI frontend]
+    Frontend --> API[Spring Boot REST API]
+    API --> Services[Application services]
+    Services --> Repository[SQLite repository]
+    Repository --> Database[(SQLite database)]
 ```
 
 ## Run the project

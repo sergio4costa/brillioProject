@@ -1,0 +1,10 @@
+{
+  "properties": [
+    {
+      "name": "app.listings.seed-json-resource",
+      "type": "java.lang.String",
+      "description": "Resource containing the initial listing data.",
+      "defaultValue": "classpath:data/sample_listings.json"
+    }
+  ]
+}
