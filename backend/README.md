@@ -1,4 +1,29 @@
-# Listings API
+# Brillio Listings API
+
+Spring Boot REST API for searching, creating, and retrieving property listings.
+It uses SQLite for local persistence and exposes ranked, paginated search results
+plus operations for a listing identified by the composite key `source` and `id`.
+
+## Technologies
+
+- Java 21 with Spring Boot.
+- Spring Web MVC for REST endpoints.
+- Spring JDBC for database access.
+- SQLite for local persistence.
+- JUnit and Spring test support for unit and integration tests.
+- JaCoCo for test coverage reports.
+- Checkstyle and PMD for code quality checks.
+
+## High-level architecture
+
+```mermaid
+flowchart LR
+        Frontend[React frontend] --> Controller[Spring REST controller]
+        Controller --> Services[Application services]
+        Services --> Repository[Listing repository]
+        Repository --> Database[(SQLite database)]
+        Initializer[Database initializer] --> Database
+```
 
 ## Search endpoint
 
@@ -22,6 +47,25 @@ GET /api/listings?city=Vienna&minPrice=400000&maxPrice=600000&minBedrooms=3&keyw
 ```
 
 The response contains `results`, `page`, `pageSize`, `totalResults`, and `totalPages`. Each result has a `listing` and its `relevanceScore`. An out-of-range page returns an empty `results` array with the matching totals. A valid search with no city matches returns HTTP 200 and an empty page. Invalid values return HTTP 400 with a Problem Details `detail` message.
+
+## Listing endpoints
+
+Create a listing with `POST /api/listings`. The request body is a listing JSON
+object. A successful request returns HTTP 201. The composite key is `source` and
+`id`; duplicate keys return HTTP 409.
+
+```bash
+curl -X POST http://localhost:8080/api/listings \
+        -H 'Content-Type: application/json' \
+        -d '{"id":"A1","source":"MLS_A","address":"1 Main St","city":"Austin","state":"TX","zip":"78701","price":450000,"bedrooms":3,"bathrooms":2.0,"sqft":1200,"latitude":30.0,"longitude":-97.0,"listedDate":"2026-09-01","status":"active","description":"Fenced yard"}'
+```
+
+Retrieve a listing with `GET /api/listings/{source}/{id}`. A missing listing
+returns HTTP 404 with a Problem Details response.
+
+```bash
+curl http://localhost:8080/api/listings/MLS_A/A1
+```
 
 ## Ranking
 
@@ -47,8 +91,23 @@ From `backend/`:
 
 ```bash
 ./mvnw spring-boot:run
+```
+
+## Tests and coverage
+
+Run the complete test suite:
+
+```bash
 ./mvnw test
 ```
+
+Run tests, Checkstyle, PMD, and generate the JaCoCo report:
+
+```bash
+./mvnw verify
+```
+
+[Open the backend coverage report](target/site/jacoco/index.html)
 
 ## VS Code Debugging
 
@@ -60,8 +119,7 @@ debug database keep the debug session separate from regular instances.
 
 Use `Debug Backend (SQLite)` or `Debug Frontend (Vite)` to launch either side
 independently. Java debugging requires the Java extension pack; browser debugging
-uses VS Code's built-in JavaScript debugger. The frontend is currently the Vite
-starter screen and does not yet call the listings API.
+uses VS Code's built-in JavaScript debugger.
 
 The backend uses a local SQLite database at `./listings.db`. On first startup it
 creates the schema and imports `src/main/resources/data/sample_listings.json`.
