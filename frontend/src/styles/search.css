@@ -1,0 +1,127 @@
+.app-shell {
+	min-height: 100vh;
+	padding: 56px 0 80px;
+	background: var(--page-gradient);
+}
+
+.page-heading {
+	margin-bottom: 32px;
+}
+
+.page-heading h1 {
+	margin: 2px 0 8px;
+	font-weight: 700;
+	letter-spacing: -1.5px;
+}
+
+.page-heading .MuiTypography-overline {
+	color: var(--color-accent);
+	font-weight: 700;
+	letter-spacing: 1.5px;
+}
+
+.filter-panel {
+	padding: 24px;
+	margin-bottom: 32px;
+}
+
+.filter-panel h2,
+.results-header h2 {
+	font-size: 1.25rem;
+	font-weight: 700;
+}
+
+.filter-grid {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 16px;
+	margin: 20px 0;
+}
+
+.filter-actions {
+	display: flex;
+	justify-content: flex-end;
+	gap: 8px;
+}
+
+.results-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	margin-bottom: 16px;
+}
+
+.property-address {
+	font-weight: 600;
+}
+
+.status {
+	display: inline-flex;
+	padding: 4px 9px;
+	border-radius: 999px;
+	font-size: 0.78rem;
+	font-weight: 700;
+	text-transform: capitalize;
+}
+
+.status-active {
+	color: var(--color-status-active);
+	background: var(--color-status-active-background);
+}
+
+.status-sold {
+	color: var(--color-status-sold);
+	background: var(--color-status-sold-background);
+}
+
+.not-found-page {
+	display: grid;
+	min-height: 100vh;
+	place-items: center;
+	text-align: center;
+	background: var(--page-gradient);
+}
+
+.not-found-page h1 {
+	margin: 8px 0;
+	color: var(--color-accent);
+	font-size: 6rem;
+	font-weight: 700;
+}
+
+.not-found-page h2 {
+	margin-bottom: 8px;
+	font-weight: 700;
+}
+
+.not-found-page .MuiButton-root {
+	margin-top: 24px;
+}
+
+@media (max-width: 900px) {
+	.filter-grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+@media (max-width: 600px) {
+	.app-shell {
+		padding: 32px 0 56px;
+	}
+
+	.filter-grid {
+		grid-template-columns: 1fr;
+	}
+
+	.filter-panel {
+		padding: 16px;
+	}
+
+	.page-heading h1 {
+		font-size: 2.25rem;
+	}
+
+	.MuiTable-root {
+		min-width: 900px;
+	}
+}

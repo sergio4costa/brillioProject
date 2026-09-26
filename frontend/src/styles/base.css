@@ -1,0 +1,25 @@
+:root {
+  --color-text: #17252d;
+  --color-background: #f5f8f7;
+  --color-accent: #087f8c;
+  --color-status-active: #146c43;
+  --color-status-active-background: #d1e7dd;
+  --color-status-sold: #842029;
+  --color-status-sold-background: #f8d7da;
+  --page-gradient: linear-gradient(145deg, #f5f8f7 0%, #ffffff 52%, #eef3f5 100%);
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  color: var(--color-text);
+  background: var(--color-background);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+}
