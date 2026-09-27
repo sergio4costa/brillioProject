@@ -34,16 +34,18 @@ public class ListingController {
 
 	@GetMapping
 	public ListingSearchPage search(
-			@RequestParam(name = "minPrice", required = false) BigDecimal minPrice,
-			@RequestParam(name = "maxPrice", required = false) BigDecimal maxPrice,
-			@RequestParam(name = "minBedrooms", required = false) Integer minBedrooms,
-			@RequestParam(name = "city", required = false) String city,
-			@RequestParam(name = "keyword", required = false) String keyword,
-			@RequestParam(name = "targetBudget") BigDecimal targetBudget,
-			@RequestParam(name = "page") int page,
-			@RequestParam(name = "pageSize") int pageSize,
-			@RequestParam(name = "sortBy", defaultValue = "RELEVANCE") ListingSortField sortBy,
-			@RequestParam(name = "sortDirection", defaultValue = "DESC") SortDirection sortDirection
+			@RequestParam(name = ListingSearchParameterNames.MIN_PRICE, required = false) BigDecimal minPrice,
+			@RequestParam(name = ListingSearchParameterNames.MAX_PRICE, required = false) BigDecimal maxPrice,
+			@RequestParam(name = ListingSearchParameterNames.MIN_BEDROOMS, required = false) Integer minBedrooms,
+			@RequestParam(name = ListingSearchParameterNames.CITY, required = false) String city,
+			@RequestParam(name = ListingSearchParameterNames.KEYWORD, required = false) String keyword,
+			@RequestParam(name = ListingSearchParameterNames.TARGET_BUDGET) BigDecimal targetBudget,
+			@RequestParam(name = ListingSearchParameterNames.PAGE) int page,
+			@RequestParam(name = ListingSearchParameterNames.PAGE_SIZE) int pageSize,
+			@RequestParam(name = ListingSearchParameterNames.SORT_BY, defaultValue = "RELEVANCE")
+					ListingSortField sortBy,
+			@RequestParam(name = ListingSearchParameterNames.SORT_DIRECTION, defaultValue = "DESC")
+					SortDirection sortDirection
 		) {
 		return listingSearchService.search(new ListingSearchCriteria(
 				minPrice, maxPrice, minBedrooms, city, keyword, targetBudget, page, pageSize, sortBy, sortDirection));

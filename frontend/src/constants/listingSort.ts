@@ -5,6 +5,7 @@ const INITIAL_SORT_DIRECTION: Readonly<Record<ListingSortField, SortDirection>> 
   address: 'asc',
   location: 'asc',
   price: 'desc',
+  listedDate: 'desc',
   bedrooms: 'desc',
   bathrooms: 'desc',
   sqft: 'desc',

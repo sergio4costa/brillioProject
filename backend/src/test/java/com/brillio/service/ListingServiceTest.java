@@ -21,15 +21,18 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.doThrow;
 
 class ListingServiceTest {
 	private ListingRepository listingRepository;
 	private ListingService listingService;
+	private ListingValidationService validationService;
 
 	@BeforeEach
 	void setUp() {
 		listingRepository = mock(ListingRepository.class);
-		listingService = new ListingService(listingRepository);
+		validationService = mock(ListingValidationService.class);
+		listingService = new ListingService(listingRepository, validationService);
 	}
 
 	@Test
@@ -38,38 +41,18 @@ class ListingServiceTest {
 		Listing listing = entity(request);
 
 		assertEquals(ListingResponse.from(listing), listingService.create(request));
+		verify(validationService).validateCreateRequest(request);
 		verify(listingRepository).insert(listing);
 	}
 
 	@Test
-	void rejectsMissingListingKeyBeforeInsert() {
-		ListingCreateRequest missingSource = request("A1", "");
-		ListingCreateRequest missingId = request("", "MLS_A");
-		ListingCreateRequest nullSource = requestWithKey("A1", null, "active");
-		ListingCreateRequest nullId = requestWithKey(null, "MLS_A", "active");
+	void doesNotPersistWhenCentralValidationRejectsRequest() {
+		ListingCreateRequest request = request("A1", "MLS_A");
+		doThrow(new InvalidListingException("Invalid listing."))
+				.when(validationService).validateCreateRequest(request);
 
-		assertThrows(InvalidListingException.class, () -> listingService.create(missingSource));
-		assertThrows(InvalidListingException.class, () -> listingService.create(missingId));
-		assertThrows(InvalidListingException.class, () -> listingService.create(nullSource));
-		assertThrows(InvalidListingException.class, () -> listingService.create(nullId));
-		assertThrows(InvalidListingException.class, () -> listingService.create(null));
-		verify(listingRepository, never()).insert(null);
-	}
-
-	@Test
-	void rejectsInvalidNumericValuesAndStatusBeforeInsert() {
-		assertThrows(InvalidListingException.class,
-				() -> listingService.create(requestWith(price(-1), null, null, null, "active")));
-		assertThrows(InvalidListingException.class,
-				() -> listingService.create(requestWith(null, -1, null, null, "active")));
-		assertThrows(InvalidListingException.class,
-				() -> listingService.create(requestWith(null, null, -1.0, null, "active")));
-		assertThrows(InvalidListingException.class,
-				() -> listingService.create(requestWith(null, null, null, -1, "active")));
-		assertThrows(InvalidListingException.class,
-				() -> listingService.create(requestWith(null, null, null, null, "unknown")));
-		assertThrows(InvalidListingException.class,
-				() -> listingService.create(requestWithKey("A1", "MLS_A", null)));
+		assertThrows(InvalidListingException.class, () -> listingService.create(request));
+		verify(listingRepository, never()).insert(entity(request));
 	}
 
 	@Test
@@ -106,24 +89,9 @@ class ListingServiceTest {
 	}
 
 	private ListingCreateRequest request(String id, String source) {
-		return requestWithKey(id, source, "active");
-	}
-
-	private ListingCreateRequest requestWithKey(String id, String source, String status) {
 		return new ListingCreateRequest(id, source, "1 Main St", "Vienna", "VA", "22180",
 				new BigDecimal("500000"), 3, 2.0, 1200, 38.9, -77.2,
-				LocalDate.parse("2026-09-25"), status, "Fenced yard");
-	}
-
-	private ListingCreateRequest requestWith(
-			BigDecimal price, Integer bedrooms, Double bathrooms, Integer sqft, String status) {
-		return new ListingCreateRequest("A1", "MLS_A", "1 Main St", "Vienna", "VA", "22180",
-				price, bedrooms, bathrooms, sqft, 38.9, -77.2,
-				LocalDate.parse("2026-09-25"), status, "Fenced yard");
-	}
-
-	private BigDecimal price(long value) {
-		return BigDecimal.valueOf(value);
+				LocalDate.parse("2026-09-25"), "active", "Fenced yard");
 	}
 
 	private Listing entity(ListingCreateRequest request) {

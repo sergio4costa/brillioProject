@@ -20,6 +20,18 @@ interface FilterFieldsProps {
 
 const FilterFields = ({ filters, filterOptions, isFilterOptionsLoading, onChange }: FilterFieldsProps) => {
   const filterControlsDisabled = isFilterOptionsLoading || !filterOptions;
+  const handleBudgetChange = (value: string) => {
+    onChange('targetBudget', value);
+    if (value === '' || !Number.isFinite(Number(value))) return;
+
+    const targetBudget = Number(value);
+    if (filters.minPrice !== '' && Number(filters.minPrice) > targetBudget) {
+      onChange('minPrice', '');
+    }
+    if (filters.maxPrice !== '' && Number(filters.maxPrice) < targetBudget) {
+      onChange('maxPrice', '');
+    }
+  };
 
   return (
     <Box className="filter-grid">
@@ -28,13 +40,14 @@ const FilterFields = ({ filters, filterOptions, isFilterOptionsLoading, onChange
         minimumPrice={ filterOptions?.minPrice ?? null }
         maximumPrice={ filterOptions?.maxPrice ?? null }
         disabled={ filterControlsDisabled }
-        onChange={ (value) => onChange('targetBudget', value) }
+        onChange={ handleBudgetChange }
       />
       <PriceRangeFilter
         minimumPrice={ filterOptions?.minPrice ?? null }
         maximumPrice={ filterOptions?.maxPrice ?? null }
         minimumValue={ filters.minPrice }
         maximumValue={ filters.maxPrice }
+        targetBudget={ filters.targetBudget }
         disabled={ filterControlsDisabled }
         onChange={ onChange }
       />

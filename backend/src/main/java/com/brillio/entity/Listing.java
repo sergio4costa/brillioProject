@@ -19,5 +19,4 @@ public record Listing(
 		LocalDate listedDate,
 		String status,
 		String description
-) {
-}
+) { }

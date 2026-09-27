@@ -1,6 +1,7 @@
 package com.brillio.repository;
 
 import com.brillio.entity.Listing;
+import com.brillio.service.ListingValidationService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
@@ -18,16 +19,19 @@ public class SqliteListingInitializer implements ApplicationRunner {
 	private final JdbcTemplate jdbcTemplate;
 	private final ResourceLoader resourceLoader;
 	private final ObjectMapper objectMapper;
+	private final ListingValidationService validationService;
 	private final String seedResource;
 
 	public SqliteListingInitializer(
 			JdbcTemplate jdbcTemplate,
 			ResourceLoader resourceLoader,
 			ObjectMapper objectMapper,
+			ListingValidationService validationService,
 			@Value("${app.listings.seed-json-resource}") String seedResource) {
 		this.jdbcTemplate = jdbcTemplate;
 		this.resourceLoader = resourceLoader;
 		this.objectMapper = objectMapper;
+		this.validationService = validationService;
 		this.seedResource = seedResource;
 	}
 
@@ -52,14 +56,8 @@ public class SqliteListingInitializer implements ApplicationRunner {
 	private void seedListings() {
 		try (InputStream inputStream = resourceLoader.getResource(seedResource).getInputStream()) {
 			Listing[] listings = objectMapper.readValue(inputStream, Listing[].class);
-			if (listings == null) {
-				throw new IllegalStateException("Listing seed data must be a JSON array.");
-			}
+			validationService.validateSeedListings(listings);
 			for (Listing listing : listings) {
-				if (listing.source() == null || listing.source().isBlank()
-						|| listing.id() == null || listing.id().isBlank()) {
-					throw new IllegalStateException("Each listing seed must have a non-blank source and id.");
-				}
 				jdbcTemplate.update(SqliteListingSchema.INSERT_SEED_LISTING,
 						listing.source(), listing.id(), listing.address(), listing.city(),
 						listing.state(), listing.zip(),

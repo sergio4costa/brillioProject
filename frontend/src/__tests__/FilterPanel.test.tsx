@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import FilterPanel from '../components/search/FilterPanel';
 import type { ListingFilterOptions, ListingSearchFilters } from '../types/listing';
 import nonNegativeValue from '../utils/nonNegativeValue';
-import priceRangeFilterValues from '../utils/priceRangeFilterValues';
+import priceRangeFilterValues, { normalizePriceBound } from '../utils/priceRangeFilterValues';
 import sliderRangeValues from '../utils/sliderRangeValues';
 
 const FILTERS: ListingSearchFilters = {
@@ -33,8 +33,22 @@ describe('Filter value helpers', () => {
   });
 
   it('omits full-range bounds and serializes selected prices', () => {
-    expect(priceRangeFilterValues([300000, 800000], 300000, 800000)).toEqual(['', '']);
-    expect(priceRangeFilterValues([400000, 700000], 300000, 800000)).toEqual(['400000', '700000']);
+    expect(priceRangeFilterValues([300000, 800000], 300000, 800000, 500000)).toEqual(['', '']);
+    expect(priceRangeFilterValues([400000, 700000], 300000, 800000, 500000)).toEqual(['400000', '700000']);
+    expect(priceRangeFilterValues([600000, 650000], 300000, 800000, 700000))
+      .toEqual(['600000', '700000']);
+    expect(priceRangeFilterValues([750000, 780000], 300000, 800000, 700000))
+      .toEqual(['700000', '780000']);
+  });
+
+  it('normalizes manual bounds around the target budget', () => {
+    expect(normalizePriceBound('', 300000, 800000, 500000, true)).toBe('');
+    expect(normalizePriceBound('300000', 300000, 800000, 500000, true)).toBe('');
+    expect(normalizePriceBound('600000', 300000, 800000, 500000, true)).toBe('500000');
+    expect(normalizePriceBound('450000', 300000, 800000, 500000, true)).toBe('450000');
+    expect(normalizePriceBound('800000', 300000, 800000, 500000, false)).toBe('');
+    expect(normalizePriceBound('400000', 300000, 800000, 500000, false)).toBe('500000');
+    expect(normalizePriceBound('600000', 300000, 800000, 500000, false)).toBe('600000');
   });
 });
 
@@ -211,7 +225,7 @@ describe('FilterPanel manual price limits', () => {
   it('clears limits at the data edges and normalizes interior values', () => {
     const onChange = vi.fn();
     render(<FilterPanel
-      filters={ { ...FILTERS, minPrice: '400000', maxPrice: '700000' } }
+      filters={ { ...FILTERS, targetBudget: '500000', minPrice: '400000', maxPrice: '700000' } }
       onChange={ onChange }
       onSubmit={ vi.fn() }
       onClear={ vi.fn() }
@@ -244,5 +258,49 @@ describe('FilterPanel manual price limits', () => {
     expect(onChange).toHaveBeenCalledWith('minPrice', '410000');
     expect(onChange).toHaveBeenCalledWith('maxPrice', '');
     expect(onChange).toHaveBeenCalledWith('maxPrice', '750000');
+  });
+
+  it('clears the maximum bound if a new budget would exceed it', () => {
+    const onChange = vi.fn();
+    render(<FilterPanel
+      filters={ { ...FILTERS, targetBudget: '500000', minPrice: '450000', maxPrice: '550000' } }
+      onChange={ onChange }
+      onSubmit={ vi.fn() }
+      onClear={ vi.fn() }
+      isLoading={ false }
+      filterOptions={ FILTER_OPTIONS }
+      isFilterOptionsLoading={ false }
+      hasFilterOptionsError={ false }
+    />);
+
+    fireEvent.change(screen.getByRole('spinbutton', { name: 'Exact amount' }), {
+      target: { value: '600000' },
+    });
+
+    expect(onChange).toHaveBeenCalledWith('targetBudget', '600000');
+    expect(onChange).toHaveBeenCalledWith('maxPrice', '');
+    expect(onChange).not.toHaveBeenCalledWith('minPrice', '');
+  });
+
+  it('clears the minimum bound if a new budget falls below it', () => {
+    const onChange = vi.fn();
+    render(<FilterPanel
+      filters={ { ...FILTERS, targetBudget: '500000', minPrice: '450000', maxPrice: '550000' } }
+      onChange={ onChange }
+      onSubmit={ vi.fn() }
+      onClear={ vi.fn() }
+      isLoading={ false }
+      filterOptions={ FILTER_OPTIONS }
+      isFilterOptionsLoading={ false }
+      hasFilterOptionsError={ false }
+    />);
+
+    fireEvent.change(screen.getByRole('spinbutton', { name: 'Exact amount' }), {
+      target: { value: '400000' },
+    });
+
+    expect(onChange).toHaveBeenCalledWith('targetBudget', '400000');
+    expect(onChange).toHaveBeenCalledWith('minPrice', '');
+    expect(onChange).not.toHaveBeenCalledWith('maxPrice', '');
   });
 });

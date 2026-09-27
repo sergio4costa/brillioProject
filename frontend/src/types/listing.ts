@@ -41,6 +41,7 @@ export type ListingSortField =
   | 'address'
   | 'location'
   | 'price'
+  | 'listedDate'
   | 'bedrooms'
   | 'bathrooms'
   | 'sqft'

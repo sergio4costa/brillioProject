@@ -1,6 +1,8 @@
 package com.brillio.repository;
 
+import com.brillio.config.ListingSearchProperties;
 import com.brillio.entity.Listing;
+import com.brillio.service.ListingValidationService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.core.io.Resource;
@@ -40,7 +42,7 @@ class SqliteListingInitializerTest {
 		when(objectMapper.readValue(any(InputStream.class), eq(Listing[].class)))
 				.thenReturn(new Listing[]{listing, listingWithoutDate()});
 		SqliteListingInitializer initializer = new SqliteListingInitializer(
-				jdbcTemplate, resourceLoader, objectMapper, "classpath:listings.json");
+				jdbcTemplate, resourceLoader, objectMapper, validationService(), "classpath:listings.json");
 
 		initializer.run(null);
 
@@ -61,7 +63,7 @@ class SqliteListingInitializerTest {
 		ResourceLoader resourceLoader = mock(ResourceLoader.class);
 		ObjectMapper objectMapper = mock(ObjectMapper.class);
 		SqliteListingInitializer initializer = new SqliteListingInitializer(
-				jdbcTemplate, resourceLoader, objectMapper, "classpath:listings.json");
+				jdbcTemplate, resourceLoader, objectMapper, validationService(), "classpath:listings.json");
 
 		initializer.run(null);
 
@@ -84,7 +86,7 @@ class SqliteListingInitializerTest {
 						new Listing[]{listing("A1", null)},
 						new Listing[]{listing(null, "MLS_A")});
 		SqliteListingInitializer initializer = new SqliteListingInitializer(
-				jdbcTemplate, resourceLoader, objectMapper, "classpath:listings.json");
+				jdbcTemplate, resourceLoader, objectMapper, validationService(), "classpath:listings.json");
 
 		assertThrows(IllegalStateException.class, () -> initializer.run(null));
 		assertThrows(IllegalStateException.class, () -> initializer.run(null));
@@ -103,7 +105,7 @@ class SqliteListingInitializerTest {
 		when(resource.getInputStream()).thenReturn(new ByteArrayInputStream(new byte[0]));
 		when(objectMapper.readValue(any(InputStream.class), eq(Listing[].class))).thenReturn(null);
 		SqliteListingInitializer initializer = new SqliteListingInitializer(
-				jdbcTemplate, resourceLoader, objectMapper, "classpath:listings.json");
+				jdbcTemplate, resourceLoader, objectMapper, validationService(), "classpath:listings.json");
 
 		assertThrows(IllegalStateException.class, () -> initializer.run(null));
 	}
@@ -118,7 +120,7 @@ class SqliteListingInitializerTest {
 		when(resource.getInputStream()).thenReturn(new ByteArrayInputStream(new byte[0]));
 		when(objectMapper.readValue(any(InputStream.class), eq(Listing[].class))).thenReturn(new Listing[0]);
 		SqliteListingInitializer initializer = new SqliteListingInitializer(
-				jdbcTemplate, resourceLoader, objectMapper, "classpath:listings.json");
+				jdbcTemplate, resourceLoader, objectMapper, validationService(), "classpath:listings.json");
 
 		initializer.run(null);
 
@@ -133,7 +135,7 @@ class SqliteListingInitializerTest {
 		when(resourceLoader.getResource("classpath:listings.json")).thenReturn(resource);
 		when(resource.getInputStream()).thenThrow(new java.io.IOException("unavailable"));
 		SqliteListingInitializer initializer = new SqliteListingInitializer(
-				jdbcTemplate, resourceLoader, mock(ObjectMapper.class), "classpath:listings.json");
+				jdbcTemplate, resourceLoader, mock(ObjectMapper.class), validationService(), "classpath:listings.json");
 
 		assertThrows(IllegalStateException.class, () -> initializer.run(null));
 	}
@@ -142,6 +144,10 @@ class SqliteListingInitializerTest {
 		DriverManagerDataSource dataSource = new DriverManagerDataSource(
 				"jdbc:sqlite:" + temporaryDirectory.resolve("listings.db"));
 		return new JdbcTemplate(dataSource);
+	}
+
+	private ListingValidationService validationService() {
+		return new ListingValidationService(new ListingSearchProperties(100, 0.65, 0.35, 30));
 	}
 
 	private Listing listing(String id, String source) {

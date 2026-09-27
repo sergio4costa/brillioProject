@@ -39,7 +39,7 @@ flowchart LR
 | `targetBudget` | Yes | Positive budget used for relevance ranking |
 | `page` | Yes | One-based result page |
 | `pageSize` | Yes | Positive page size, bounded by `app.listings.search.max-page-size` |
-| `sortBy` | No | `IDS`, `ADDRESS`, `LOCATION`, `PRICE`, `BEDROOMS`, `BATHROOMS`, `SQFT`, `DESCRIPTION`, `STATUS`, or `RELEVANCE`; defaults to `RELEVANCE` |
+| `sortBy` | No | `IDS`, `ADDRESS`, `LOCATION`, `PRICE`, `LISTED_DATE`, `BEDROOMS`, `BATHROOMS`, `SQFT`, `DESCRIPTION`, `STATUS`, or `RELEVANCE`; defaults to `RELEVANCE` |
 | `sortDirection` | No | `ASC` or `DESC`; defaults to `DESC` |
 
 Interactive API documentation is available at

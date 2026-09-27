@@ -24,8 +24,21 @@ public record ListingResponse(
 ) {
 	public static ListingResponse from(Listing listing) {
 		return new ListingResponse(
-				listing.id(), listing.source(), listing.address(), listing.city(), listing.state(), listing.zip(),
-				listing.price(), listing.bedrooms(), listing.bathrooms(), listing.sqft(), listing.latitude(),
-				listing.longitude(), listing.listedDate(), listing.status(), listing.description());
+				listing.id(), 
+				listing.source(), 
+				listing.address(), 
+				listing.city(), 
+				listing.state(), 
+				listing.zip(),
+				listing.price(), 
+				listing.bedrooms(), 
+				listing.bathrooms(), 
+				listing.sqft(), 
+				listing.latitude(),
+				listing.longitude(), 
+				listing.listedDate(),
+				listing.status(), 
+				listing.description()
+			);
 	}
 }

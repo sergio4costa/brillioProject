@@ -18,6 +18,7 @@ import PlaceOutlinedIcon from '@mui/icons-material/PlaceOutlined';
 import Tooltip from '@mui/material/Tooltip';
 import GOOGLE_MAPS_SEARCH_URL from '../../constants/googleMaps';
 import INITIAL_SORT_DIRECTION from '../../constants/listingSort';
+import LISTING_DATE_FORMATTER from '../../constants/listingDateFormatter';
 import type {
   ListingSearchPage,
   ListingSearchResult,
@@ -95,6 +96,13 @@ const TABLE_COLUMNS: readonly TableColumn[] = [
     key: 'price',
     label: 'Price',
     render: ({ listing }) => listing.price === null ? 'N/A' : currencyFormatter.format(listing.price),
+  },
+  {
+    key: 'listedDate',
+    label: 'Listed date',
+    render: ({ listing }) => listing.listedDate === null
+      ? '—'
+      : LISTING_DATE_FORMATTER.format(new Date(`${listing.listedDate}T00:00:00Z`)),
   },
   {
     key: 'bedrooms',

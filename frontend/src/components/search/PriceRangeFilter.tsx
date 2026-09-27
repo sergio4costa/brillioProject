@@ -1,88 +1,75 @@
-import { Box, InputAdornment, Slider, TextField, Typography } from '@mui/material';
+import { Box, Slider, Typography } from '@mui/material';
 import FILTER_SLIDER_DIVISIONS from '../../constants/filterControls';
 import currencyFormatter from '../../constants/currencyFormatter';
-import nonNegativeValue from '../../utils/nonNegativeValue';
 import priceRangeFilterValues from '../../utils/priceRangeFilterValues';
+import PriceRangeInputs from './PriceRangeInputs';
 
 interface PriceRangeFilterProps {
   readonly minimumPrice: number | null
   readonly maximumPrice: number | null
   readonly minimumValue: string
   readonly maximumValue: string
+  readonly targetBudget: string
   readonly disabled: boolean
   readonly onChange: (field: 'minPrice' | 'maxPrice', value: string) => void
 }
-
-const normalizePriceBound = (value: string, boundary: number, isMinimum: boolean): string => {
-  const nextValue = nonNegativeValue(value);
-  if (nextValue === '') return '';
-  const amount = Number(nextValue);
-  if (isMinimum) return amount <= boundary ? '' : nextValue;
-  return amount >= boundary ? '' : nextValue;
-};
 
 const PriceRangeFilter = ({
   minimumPrice,
   maximumPrice,
   minimumValue,
   maximumValue,
+  targetBudget,
   disabled,
   onChange,
 }: PriceRangeFilterProps) => {
   const hasBounds = minimumPrice !== null && maximumPrice !== null;
   const minimum = minimumPrice ?? 0;
   const maximum = maximumPrice ?? minimum;
-  const selectedMinimum = minimumValue === '' ? minimum : Number(minimumValue);
-  const selectedMaximum = maximumValue === '' ? maximum : Number(maximumValue);
+  const budget = Number(targetBudget);
+  const hasValidBudget = targetBudget !== '' && Number.isFinite(budget) && budget > 0;
+  const sliderMinimum = hasValidBudget ? Math.min(minimum, budget) : minimum;
+  const sliderMaximum = hasValidBudget ? Math.max(maximum, budget) : maximum;
+  const selectedMinimum = minimumValue === '' ? sliderMinimum : Number(minimumValue);
+  const selectedMaximum = maximumValue === '' ? sliderMaximum : Number(maximumValue);
   const sliderValue = [
-    Math.min(Math.max(selectedMinimum, minimum), maximum),
-    Math.min(Math.max(selectedMaximum, minimum), maximum),
+    hasValidBudget
+      ? Math.min(Math.max(selectedMinimum, sliderMinimum), budget)
+      : Math.min(Math.max(selectedMinimum, minimum), maximum),
+    hasValidBudget
+      ? Math.max(Math.min(selectedMaximum, sliderMaximum), budget)
+      : Math.min(Math.max(selectedMaximum, minimum), maximum),
   ];
-  const step = maximum > minimum ? (maximum - minimum) / FILTER_SLIDER_DIVISIONS : 1;
+  const step = sliderMaximum > sliderMinimum
+    ? (sliderMaximum - sliderMinimum) / FILTER_SLIDER_DIVISIONS
+    : 1;
 
   return (
     <Box className="filter-control filter-control-wide price-control range-control">
       <Box className="price-control-heading">
         <Typography variant="subtitle2">Price range</Typography>
-        <Box className="price-range-inputs">
-          <TextField
-            label="Minimum price"
-            type="number"
-            size="small"
-            value={ minimumValue === '' ? minimum : minimumValue }
-            disabled={ disabled || !hasBounds }
-            onChange={ (event) => onChange('minPrice', normalizePriceBound(event.target.value, minimum, true)) }
-            slotProps={ {
-              input: { startAdornment: <InputAdornment position="start">$</InputAdornment> },
-              htmlInput: { min: minimum, max: maximum, step: 'any', inputMode: 'decimal' },
-            } }
-          />
-          <TextField
-            label="Maximum price"
-            type="number"
-            size="small"
-            value={ maximumValue === '' ? maximum : maximumValue }
-            disabled={ disabled || !hasBounds }
-            onChange={ (event) => onChange('maxPrice', normalizePriceBound(event.target.value, maximum, false)) }
-            slotProps={ {
-              input: { startAdornment: <InputAdornment position="start">$</InputAdornment> },
-              htmlInput: { min: minimum, max: maximum, step: 'any', inputMode: 'decimal' },
-            } }
-          />
-        </Box>
+        <PriceRangeInputs
+          minimum={ sliderMinimum }
+          maximum={ sliderMaximum }
+          targetBudget={ budget }
+          minimumValue={ minimumValue }
+          maximumValue={ maximumValue }
+          disabled={ disabled || !hasBounds || !hasValidBudget }
+          onChange={ onChange }
+        />
       </Box>
       <Box className="price-range-layout">
         <Slider
           getAriaLabel={ (index) => index === 0 ? 'Minimum price' : 'Maximum price' }
           value={ sliderValue }
-          min={ minimum }
-          max={ maximum }
+          min={ sliderMinimum }
+          max={ sliderMaximum }
           step={ step }
           valueLabelDisplay="auto"
           valueLabelFormat={ currencyFormatter.format }
-          disabled={ disabled || !hasBounds }
+          disabled={ disabled || !hasBounds || !hasValidBudget }
           onChange={ (_, nextValue) => {
-            const [minPrice, maxPrice] = priceRangeFilterValues(nextValue, minimum, maximum);
+            const [minPrice, maxPrice] = priceRangeFilterValues(nextValue, minimum, maximum, budget);
             onChange('minPrice', minPrice);
             onChange('maxPrice', maxPrice);
           } }
@@ -90,10 +77,10 @@ const PriceRangeFilter = ({
       </Box>
       <Box className="price-control-limits">
         <Typography variant="caption" color="text.secondary">
-          { hasBounds ? currencyFormatter.format(minimum) : '—' }
+          { hasBounds ? currencyFormatter.format(sliderMinimum) : '—' }
         </Typography>
         <Typography variant="caption" color="text.secondary">
-          { hasBounds ? currencyFormatter.format(maximum) : '—' }
+          { hasBounds ? currencyFormatter.format(sliderMaximum) : '—' }
         </Typography>
       </Box>
     </Box>

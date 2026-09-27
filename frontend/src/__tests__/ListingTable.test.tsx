@@ -49,6 +49,8 @@ describe('ListingTable rendering', () => {
     expect(screen.getByRole('cell', { name: '2' })).toBeInTheDocument();
     expect(screen.getByRole('cell', { name: '1.5' })).toBeInTheDocument();
     expect(screen.getByRole('cell', { name: '980' })).toBeInTheDocument();
+    expect(screen.getByRole('cell', { name: 'Aug 29, 2026' })).toBeInTheDocument();
+    expect(screen.getByRole('columnheader', { name: 'Listed date' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Open 123 Main St in Google Maps' }))
       .toHaveAttribute('href', 'https://www.google.com/maps/search/?api=1&query=38.9%2C-77.2');
     expect(screen.queryByRole('link', { name: 'Open 456 Oak Ave in Google Maps' })).not.toBeInTheDocument();
@@ -89,7 +91,8 @@ describe('ListingTable sorting', () => {
 
     const expectedSorts = [
       ['IDs', 'ids', 'asc'], ['Address', 'address', 'asc'], ['Location', 'location', 'asc'],
-      ['Price', 'price', 'desc'], ['Bedrooms', 'bedrooms', 'desc'], ['Bathrooms', 'bathrooms', 'desc'],
+      ['Price', 'price', 'desc'], ['Listed date', 'listedDate', 'desc'],
+      ['Bedrooms', 'bedrooms', 'desc'], ['Bathrooms', 'bathrooms', 'desc'],
       ['Sq Ft', 'sqft', 'desc'], ['Description', 'description', 'asc'],
       ['Status', 'status', 'asc'], ['Relevance', 'relevance', 'asc'],
     ] as const;

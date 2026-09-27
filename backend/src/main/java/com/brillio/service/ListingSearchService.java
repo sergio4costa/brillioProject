@@ -13,20 +13,20 @@ import java.util.List;
 @Service
 public class ListingSearchService {
 	private final ListingRepository listingRepository;
-	private final ListingInputValidationService inputValidationService;
+	private final ListingValidationService validationService;
 	private final ListingRelevanceScoringService scoringService;
 
 	public ListingSearchService(
 			ListingRepository listingRepository,
-			ListingInputValidationService inputValidationService,
+			ListingValidationService validationService,
 			ListingRelevanceScoringService scoringService) {
 		this.listingRepository = listingRepository;
-		this.inputValidationService = inputValidationService;
+		this.validationService = validationService;
 		this.scoringService = scoringService;
 	}
 
 	public ListingSearchPage search(ListingSearchCriteria criteria) {
-		inputValidationService.validate(criteria);
+		validationService.validateSearchCriteria(criteria);
 
 		long totalResults = listingRepository.countCandidates(criteria);
 		List<ListingSearchResult> pageResults = listingRepository.findPage(criteria).stream()

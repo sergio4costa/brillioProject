@@ -158,6 +158,17 @@ class SqliteListingRepositoryTest {
 	}
 
 	@Test
+	void sortsListedDatesDescendingAcrossPagesAndPlacesMissingDatesLast() {
+		jdbcTemplate.update("UPDATE listings SET listed_date = '2026-09-20' WHERE source = 'MLS_A' AND id = 'A2'");
+		jdbcTemplate.update("UPDATE listings SET listed_date = '2026-09-10' WHERE source = 'MLS_B' AND id = 'A1'");
+		insert(new Listing("NO_DATE", "MLS_C", null, null, null, null,
+				null, null, null, null, null, null, null, null, null));
+
+		assertOrder(ListingSortField.LISTED_DATE, SortDirection.DESC,
+				List.of("MLS_A:A1", "MLS_A:A2", "MLS_B:A1", "MLS_C:NO_DATE"));
+	}
+
+	@Test
 	void findsByCompositeSourceAndId() {
 		Optional<Listing> result = repository.findBySourceAndId("MLS_B", "A1");
 

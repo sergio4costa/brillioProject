@@ -33,7 +33,7 @@ class ListingSearchServiceTest {
 	void setUp() {
 		listingRepository = mock(ListingRepository.class);
 		ListingSearchProperties properties = new ListingSearchProperties(100, 0.65, 0.35, 30);
-		ListingInputValidationService validationService = new ListingInputValidationService(properties);
+		ListingValidationService validationService = new ListingValidationService(properties);
 		ListingRelevanceScoringService scoringService = new ListingRelevanceScoringService(properties,
 				Clock.fixed(Instant.parse("2026-09-25T00:00:00Z"), ZoneOffset.UTC));
 		searchService = new ListingSearchService(listingRepository, validationService, scoringService);

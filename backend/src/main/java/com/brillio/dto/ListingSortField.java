@@ -5,6 +5,7 @@ public enum ListingSortField {
 	ADDRESS,
 	LOCATION,
 	PRICE,
+	LISTED_DATE,
 	BEDROOMS,
 	BATHROOMS,
 	SQFT,
