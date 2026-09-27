@@ -27,6 +27,10 @@ export interface ListingSearchPage {
   readonly totalPages: number
 }
 
+export type ListingSortField = 'ids' | 'address' | 'location' | 'price' | 'details' | 'status' | 'relevance'
+
+export type SortDirection = 'asc' | 'desc'
+
 export interface ListingSearchFilters {
   readonly minPrice: string
   readonly maxPrice: string

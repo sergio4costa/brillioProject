@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import ListingTable from '../components/search/ListingTable';
 import type { ListingSearchPage } from '../types/listing';
@@ -45,6 +45,58 @@ describe('ListingTable', () => {
 
     fireEvent.click(screen.getByTitle('Go to next page'));
     expect(onPageChange).toHaveBeenCalledWith(2);
+  });
+
+  it('sorts each column and keeps missing numeric values last', () => {
+    const highPriceResult = {
+      ...DATA.results[0],
+      listing: {
+        ...DATA.results[0].listing,
+        id: 'C3',
+        source: 'MLS_C',
+        address: '789 Pine St',
+        city: 'Richmond',
+        price: 800000,
+        bedrooms: 4,
+        bathrooms: 3,
+        sqft: 2000,
+        status: 'pending',
+      },
+      relevanceScore: 50,
+    };
+    const data = {
+      ...DATA,
+      pageSize: 3,
+      totalResults: 3,
+      totalPages: 1,
+      results: [DATA.results[0], highPriceResult, DATA.results[1]],
+    };
+    render(<ListingTable data={ data } onPageChange={ vi.fn() } />);
+
+    const expectedIdsByColumn = [
+      { column: 'IDs', ids: ['A1', 'B2', 'C3'] },
+      { column: 'Address', ids: ['A1', 'B2', 'C3'] },
+      { column: 'Location', ids: ['B2', 'C3', 'A1'] },
+      { column: 'Price', ids: ['C3', 'A1', 'B2'] },
+      { column: 'Details', ids: ['C3', 'A1', 'B2'] },
+      { column: 'Status', ids: ['A1', 'C3', 'B2'] },
+      { column: 'Relevance', ids: ['A1', 'C3', 'B2'] },
+    ];
+
+    expectedIdsByColumn.forEach(({ column, ids }) => {
+      fireEvent.click(screen.getByRole('button', { name: column }));
+      const displayedIds = screen.getAllByRole('row').slice(1).map((row) => (
+        within(within(row).getAllByRole('cell')[0]).getByText(/^(A1|B2|C3)$/).textContent
+      ));
+      expect(displayedIds).toEqual(ids);
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Price' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Price' }));
+    const ascendingPriceIds = screen.getAllByRole('row').slice(1).map((row) => (
+      within(within(row).getAllByRole('cell')[0]).getByText(/^(A1|B2|C3)$/).textContent
+    ));
+    expect(ascendingPriceIds).toEqual(['A1', 'C3', 'B2']);
   });
 
   it('does not render pagination for one page', () => {

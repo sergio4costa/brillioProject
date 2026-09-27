@@ -9,9 +9,18 @@ import {
   TableHead,
   TablePagination,
   TableRow,
+  TableSortLabel,
   Typography,
 } from '@mui/material';
-import type { ListingSearchPage, ListingSearchResult } from '../../types/listing';
+import { useState } from 'react';
+import INITIAL_SORT_DIRECTION from '../../constants/listingSort';
+import type {
+  ListingSearchPage,
+  ListingSearchResult,
+  ListingSortField,
+  SortDirection,
+} from '../../types/listing';
+import sortListingResults from '../../utils/sortListingResults';
 
 interface ListingTableProps {
   readonly data: ListingSearchPage
@@ -19,7 +28,7 @@ interface ListingTableProps {
 }
 
 type TableColumn = {
-  readonly key: string
+  readonly key: ListingSortField
   readonly label: string
   readonly align?: 'right'
   readonly render: (result: ListingSearchResult) => ReactNode
@@ -82,19 +91,47 @@ const TABLE_COLUMNS: readonly TableColumn[] = [
   },
 ];
 
-const ListingTable = ({ data, onPageChange }: ListingTableProps) => (
-  <Paper>
+const ListingTable = ({ data, onPageChange }: ListingTableProps) => {
+  const [sortState, setSortState] = useState<{
+    readonly field: ListingSortField
+    readonly direction: SortDirection
+  } | null>(null);
+
+  const handleSort = (field: ListingSortField) => {
+    setSortState((current) => (current?.field === field
+      ? { field, direction: current.direction === 'asc' ? 'desc' : 'asc' }
+      : { field, direction: INITIAL_SORT_DIRECTION[field] }));
+  };
+
+  const results = sortState
+    ? sortListingResults(data.results, sortState.field, sortState.direction)
+    : data.results;
+
+  return (
+    <Paper>
     <TableContainer>
       <Table>
         <TableHead>
           <TableRow>
             { TABLE_COLUMNS.map(({ key, label, align }) => (
-              <TableCell key={ key } align={ align }>{ label }</TableCell>
+              <TableCell
+                key={ key }
+                align={ align }
+                sortDirection={ sortState?.field === key ? sortState.direction : false }
+              >
+                <TableSortLabel
+                  active={ sortState?.field === key }
+                  direction={ sortState?.field === key ? sortState.direction : INITIAL_SORT_DIRECTION[key] }
+                  onClick={ () => handleSort(key) }
+                >
+                  { label }
+                </TableSortLabel>
+              </TableCell>
             )) }
           </TableRow>
         </TableHead>
         <TableBody>
-          { data.results.map((result) => (
+          { results.map((result) => (
             <TableRow key={ `${result.listing.source}-${result.listing.id}` } hover>
               { TABLE_COLUMNS.map(({ key, align, render }) => (
                 <TableCell key={ key } align={ align }>{ render(result) }</TableCell>
@@ -115,6 +152,7 @@ const ListingTable = ({ data, onPageChange }: ListingTableProps) => (
       />
     ) }
   </Paper>
-);
+  );
+};
 
 export default ListingTable;
