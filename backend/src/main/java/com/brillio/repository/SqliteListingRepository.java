@@ -15,11 +15,9 @@ import java.util.Optional;
 
 @Repository
 public class SqliteListingRepository implements ListingRepository {
-	private static final String SELECT_COLUMNS = "SELECT id, source, address, city, state, zip, price, "
-			+ "bedrooms, bathrooms, sqft, latitude, longitude, listed_date, status, description FROM listings";
-	private static final String INSERT_LISTING = "INSERT INTO listings (source, id, address, city, state, zip, "
-			+ "price, bedrooms, bathrooms, sqft, latitude, longitude, listed_date, status, description) "
-			+ "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+	private static final String SELECT_COLUMNS = "SELECT " + SqliteListingSchema.SELECT_COLUMN_LIST
+			+ " FROM " + SqliteListingNames.TABLE;
+	private static final String INSERT_LISTING = SqliteListingSchema.INSERT_LISTING;
 
 	private final JdbcTemplate jdbcTemplate;
 
@@ -32,23 +30,24 @@ public class SqliteListingRepository implements ListingRepository {
 		StringBuilder sql = new StringBuilder(SELECT_COLUMNS).append(" WHERE 1 = 1");
 		List<Object> parameters = new ArrayList<>();
 		if (criteria.minPrice() != null) {
-			sql.append(" AND price >= ?");
+			sql.append(" AND ").append(SqliteListingNames.PRICE).append(" >= ?");
 			parameters.add(criteria.minPrice());
 		}
 		if (criteria.maxPrice() != null) {
-			sql.append(" AND price <= ?");
+			sql.append(" AND ").append(SqliteListingNames.PRICE).append(" <= ?");
 			parameters.add(criteria.maxPrice());
 		}
 		if (criteria.minBedrooms() != null) {
-			sql.append(" AND bedrooms >= ?");
+			sql.append(" AND ").append(SqliteListingNames.BEDROOMS).append(" >= ?");
 			parameters.add(criteria.minBedrooms());
 		}
 		if (criteria.city() != null && !criteria.city().isBlank()) {
-			sql.append(" AND city = ? COLLATE NOCASE");
+			sql.append(" AND ").append(SqliteListingNames.CITY).append(" = ? COLLATE NOCASE");
 			parameters.add(criteria.city().trim());
 		}
 		if (criteria.keyword() != null && !criteria.keyword().isBlank()) {
-			sql.append(" AND instr(lower(COALESCE(description, '')), lower(?)) > 0");
+			sql.append(" AND instr(lower(COALESCE(").append(SqliteListingNames.DESCRIPTION)
+					.append(", '')), lower(?)) > 0");
 			parameters.add(criteria.keyword().trim());
 		}
 		return jdbcTemplate.query(sql.toString(), this::mapListing, parameters.toArray());
@@ -56,7 +55,8 @@ public class SqliteListingRepository implements ListingRepository {
 
 	@Override
 	public Optional<Listing> findBySourceAndId(String source, String id) {
-		String sql = SELECT_COLUMNS + " WHERE source = ? AND id = ?";
+		String sql = SELECT_COLUMNS + " WHERE " + SqliteListingNames.SOURCE + " = ? AND "
+				+ SqliteListingNames.ID + " = ?";
 		List<Listing> listings = jdbcTemplate.query(sql, this::mapListing, source, id);
 		return listings.stream().findFirst();
 	}
@@ -72,21 +72,21 @@ public class SqliteListingRepository implements ListingRepository {
 
 	private Listing mapListing(ResultSet resultSet, int rowNumber) throws SQLException {
 		return new Listing(
-				resultSet.getString("id"),
-				resultSet.getString("source"),
-				resultSet.getString("address"),
-				resultSet.getString("city"),
-				resultSet.getString("state"),
-				resultSet.getString("zip"),
-				decimalValue(resultSet, "price"),
-				integerValue(resultSet, "bedrooms"),
-				doubleValue(resultSet, "bathrooms"),
-				integerValue(resultSet, "sqft"),
-				doubleValue(resultSet, "latitude"),
-				doubleValue(resultSet, "longitude"),
-				dateValue(resultSet, "listed_date"),
-				resultSet.getString("status"),
-				resultSet.getString("description"));
+				resultSet.getString(SqliteListingNames.ID),
+				resultSet.getString(SqliteListingNames.SOURCE),
+				resultSet.getString(SqliteListingNames.ADDRESS),
+				resultSet.getString(SqliteListingNames.CITY),
+				resultSet.getString(SqliteListingNames.STATE),
+				resultSet.getString(SqliteListingNames.ZIP),
+				decimalValue(resultSet, SqliteListingNames.PRICE),
+				integerValue(resultSet, SqliteListingNames.BEDROOMS),
+				doubleValue(resultSet, SqliteListingNames.BATHROOMS),
+				integerValue(resultSet, SqliteListingNames.SQFT),
+				doubleValue(resultSet, SqliteListingNames.LATITUDE),
+				doubleValue(resultSet, SqliteListingNames.LONGITUDE),
+				dateValue(resultSet, SqliteListingNames.LISTED_DATE),
+				resultSet.getString(SqliteListingNames.STATUS),
+				resultSet.getString(SqliteListingNames.DESCRIPTION));
 	}
 
 	private BigDecimal decimalValue(ResultSet resultSet, String column) throws SQLException {

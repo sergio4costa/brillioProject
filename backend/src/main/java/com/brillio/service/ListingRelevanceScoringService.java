@@ -11,6 +11,7 @@ import java.time.temporal.ChronoUnit;
 
 @Service
 public class ListingRelevanceScoringService {
+
 	private final ListingSearchProperties searchProperties;
 	private final Clock clock;
 
@@ -20,16 +21,33 @@ public class ListingRelevanceScoringService {
 	}
 
 	public double score(Listing listing, BigDecimal targetBudget) {
-		double budgetFit = listing.price() == null ? 0.0 : Math.max(0.0,
-				1.0 - listing.price().subtract(targetBudget).abs().doubleValue() / targetBudget.doubleValue());
+
+		// Calculate distance from budget score
+		double budgetFit = listing.price() == null 
+			? 0.0 
+			: Math.max(
+					0.0,
+					1.0 - listing.price().subtract(targetBudget).abs().doubleValue() / targetBudget.doubleValue()
+				);
+	
+		// Calculate recency score
 		long ageDays = listing.listedDate() == null
-				? Long.MAX_VALUE
-				: Math.max(0, ChronoUnit.DAYS.between(listing.listedDate(), LocalDate.now(clock)));
+			? Long.MAX_VALUE
+			: Math.max(
+				0, 
+				ChronoUnit.DAYS.between(listing.listedDate(), LocalDate.now(clock))
+			);
+
 		double recency = ageDays == Long.MAX_VALUE
-				? 0.0
-				: Math.exp(-(double) ageDays / searchProperties.recencyWindowDays());
+			? 0.0
+			: Math.exp(-(double) ageDays / searchProperties.recencyWindowDays());
+	
 		double totalWeight = searchProperties.budgetWeight() + searchProperties.recencyWeight();
-		return Math.round(10000 * (searchProperties.budgetWeight() * budgetFit
-				+ searchProperties.recencyWeight() * recency) / totalWeight) / 100.0;
+
+		return Math.round(
+			10000 * (
+				searchProperties.budgetWeight() * budgetFit + searchProperties.recencyWeight() * recency
+			) / totalWeight
+		) / 100.0;
 	}
 }

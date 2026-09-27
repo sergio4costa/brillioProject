@@ -1,6 +1,3 @@
 package com.brillio.dto;
 
-import com.brillio.entity.Listing;
-
-public record ListingSearchResult(Listing listing, double relevanceScore) {
-}
+public record ListingSearchResult(ListingResponse listing, double relevanceScore) {}

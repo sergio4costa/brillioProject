@@ -52,7 +52,8 @@ The response contains `results`, `page`, `pageSize`, `totalResults`, and `totalP
 
 Create a listing with `POST /api/listings`. The request body is a listing JSON
 object. A successful request returns HTTP 201. The composite key is `source` and
-`id`; duplicate keys return HTTP 409.
+`id`; duplicate keys return HTTP 409. Numeric values cannot be negative, and
+`status` must be `active`, `pending`, or `sold`.
 
 ```bash
 curl -X POST http://localhost:8080/api/listings \
@@ -107,19 +108,10 @@ Run tests, Checkstyle, PMD, and generate the JaCoCo report:
 ./mvnw verify
 ```
 
+The build also enforces a minimum 90% JaCoCo coverage for instructions, branches,
+and lines.
+
 [Open the backend coverage report](target/site/jacoco/index.html)
-
-## VS Code Debugging
-
-Open the workspace root (`Brillio`) in VS Code, select `Debug Full Stack` in the
-Run and Debug view, and press F5. The backend debug target listens on port 8081
-and uses a separate database at `backend/target/listings-debug.db`; the frontend
-debug target starts Vite on port 5174 and launches Chrome. These ports and the
-debug database keep the debug session separate from regular instances.
-
-Use `Debug Backend (SQLite)` or `Debug Frontend (Vite)` to launch either side
-independently. Java debugging requires the Java extension pack; browser debugging
-uses VS Code's built-in JavaScript debugger.
 
 The backend uses a local SQLite database at `./listings.db`. On first startup it
 creates the schema and imports `src/main/resources/data/sample_listings.json`.
@@ -130,3 +122,6 @@ resource with `LISTINGS_JSON_RESOURCE`.
 No containers, AWS account, or external search service are required. To reset the
 demo database, stop the backend and remove `listings.db`; it will be recreated
 and seeded on the next start.
+
+SQLite is intended for this local exercise and is not a replacement for a
+production database with concurrent write workloads.

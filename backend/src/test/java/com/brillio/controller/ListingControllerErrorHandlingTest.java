@@ -4,6 +4,8 @@ import com.brillio.exception.InvalidListingSearchException;
 import com.brillio.exception.InvalidListingException;
 import com.brillio.exception.ListingAlreadyExistsException;
 import com.brillio.exception.ListingNotFoundException;
+import com.brillio.dto.ListingCreateRequest;
+import com.brillio.dto.ListingResponse;
 import com.brillio.service.ListingSearchService;
 import com.brillio.service.ListingService;
 import com.brillio.dto.ListingSearchCriteria;
@@ -57,7 +59,7 @@ class ListingControllerErrorHandlingTest {
 				new BigDecimal("450000"), 3, 2.0, 1200, 30.0, -97.0,
 				LocalDate.parse("2026-09-01"), "active", "Fenced yard");
 		ListingSearchPage page = new ListingSearchPage(
-				List.of(new ListingSearchResult(listing, 87.5)), 2, 5, 6, 2);
+				List.of(new ListingSearchResult(ListingResponse.from(listing), 87.5)), 2, 5, 6, 2);
 		when(listingSearchService.search(any())).thenReturn(page);
 
 		mockMvc.perform(get("/api/listings")
@@ -131,7 +133,7 @@ class ListingControllerErrorHandlingTest {
 				new java.math.BigDecimal("450000"), 3, 2.0, 1200, 30.0, -97.0,
 				java.time.LocalDate.parse("2026-09-01"), "active", "Fenced yard");
 		when(listingSearchService.search(any())).thenReturn(new ListingSearchPage(
-				List.of(new ListingSearchResult(listing, 87.5)), 1, 5, 1, 1));
+				List.of(new ListingSearchResult(ListingResponse.from(listing), 87.5)), 1, 5, 1, 1));
 
 		mockMvc.perform(get("/api/listings")
 				.param("targetBudget", "500000")
@@ -146,7 +148,7 @@ class ListingControllerErrorHandlingTest {
 	@Test
 	void returnsListingForCompositeSourceAndId() throws Exception {
 		Listing listing = listing("A1", "MLS_A");
-		when(listingService.findBySourceAndId("MLS_A", "A1")).thenReturn(listing);
+		when(listingService.findBySourceAndId("MLS_A", "A1")).thenReturn(ListingResponse.from(listing));
 
 		mockMvc.perform(get("/api/listings/MLS_A/A1"))
 			.andExpect(status().isOk())
@@ -159,7 +161,8 @@ class ListingControllerErrorHandlingTest {
 	@Test
 	void returnsCreatedListingAfterPost() throws Exception {
 		Listing listing = listing("A1", "MLS_A");
-		when(listingService.create(listing)).thenReturn(listing);
+		ListingCreateRequest request = request("A1", "MLS_A");
+		when(listingService.create(request)).thenReturn(ListingResponse.from(listing));
 
 		mockMvc.perform(post("/api/listings")
 				.contentType(MediaType.APPLICATION_JSON)
@@ -168,7 +171,7 @@ class ListingControllerErrorHandlingTest {
 			.andExpect(jsonPath("$.id").value("A1"))
 			.andExpect(jsonPath("$.source").value("MLS_A"));
 
-		verify(listingService).create(eq(listing));
+		verify(listingService).create(eq(request));
 	}
 
 	@Test
@@ -203,8 +206,23 @@ class ListingControllerErrorHandlingTest {
 			.andExpect(status().isConflict());
 	}
 
+	@Test
+	void returnsBadRequestForMalformedListingJson() throws Exception {
+		mockMvc.perform(post("/api/listings")
+				.contentType(MediaType.APPLICATION_JSON)
+				.content("{invalid-json"))
+			.andExpect(status().isBadRequest())
+			.andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON));
+	}
+
 	private Listing listing(String id, String source) {
 		return new Listing(id, source, "1 Main St", "Austin", "TX", "78701",
+				new BigDecimal("450000"), 3, 2.0, 1200, 30.0, -97.0,
+				LocalDate.parse("2026-09-01"), "active", "Fenced yard");
+	}
+
+	private ListingCreateRequest request(String id, String source) {
+		return new ListingCreateRequest(id, source, "1 Main St", "Austin", "TX", "78701",
 				new BigDecimal("450000"), 3, 2.0, 1200, 30.0, -97.0,
 				LocalDate.parse("2026-09-01"), "active", "Fenced yard");
 	}

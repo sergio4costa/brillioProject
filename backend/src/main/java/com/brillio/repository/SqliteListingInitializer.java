@@ -15,10 +15,6 @@ import java.io.InputStream;
 
 @Component
 public class SqliteListingInitializer implements ApplicationRunner {
-	private static final String INSERT_LISTING = "INSERT INTO listings (source, id, address, city, state, zip, "
-			+ "price, bedrooms, bathrooms, sqft, latitude, longitude, listed_date, status, description) "
-			+ "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(source, id) DO NOTHING";
-
 	private final JdbcTemplate jdbcTemplate;
 	private final ResourceLoader resourceLoader;
 	private final ObjectMapper objectMapper;
@@ -39,7 +35,7 @@ public class SqliteListingInitializer implements ApplicationRunner {
 	@Transactional
 	public void run(ApplicationArguments arguments) {
 		createSchema(jdbcTemplate);
-		long listingCount = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM listings", Long.class);
+		long listingCount = jdbcTemplate.queryForObject(SqliteListingSchema.COUNT_LISTINGS, Long.class);
 		if (listingCount > 0) {
 			return;
 		}
@@ -47,30 +43,10 @@ public class SqliteListingInitializer implements ApplicationRunner {
 	}
 
 	static void createSchema(JdbcTemplate jdbcTemplate) {
-		jdbcTemplate.execute("""
-				CREATE TABLE IF NOT EXISTS listings (
-					source TEXT NOT NULL,
-					id TEXT NOT NULL,
-					address TEXT,
-					city TEXT,
-					state TEXT,
-					zip TEXT,
-					price NUMERIC,
-					bedrooms INTEGER,
-					bathrooms REAL,
-					sqft INTEGER,
-					latitude REAL,
-					longitude REAL,
-					listed_date TEXT,
-					status TEXT,
-					description TEXT,
-					PRIMARY KEY (source, id)
-				)
-				""");
-		jdbcTemplate.execute("CREATE INDEX IF NOT EXISTS idx_listings_city_price "
-				+ "ON listings(city COLLATE NOCASE, price)");
-		jdbcTemplate.execute("CREATE INDEX IF NOT EXISTS idx_listings_price ON listings(price)");
-		jdbcTemplate.execute("CREATE INDEX IF NOT EXISTS idx_listings_bedrooms ON listings(bedrooms)");
+		jdbcTemplate.execute(SqliteListingSchema.CREATE_TABLE);
+		jdbcTemplate.execute(SqliteListingSchema.CREATE_CITY_PRICE_INDEX);
+		jdbcTemplate.execute(SqliteListingSchema.CREATE_PRICE_INDEX);
+		jdbcTemplate.execute(SqliteListingSchema.CREATE_BEDROOMS_INDEX);
 	}
 
 	private void seedListings() {
@@ -84,7 +60,7 @@ public class SqliteListingInitializer implements ApplicationRunner {
 						|| listing.id() == null || listing.id().isBlank()) {
 					throw new IllegalStateException("Each listing seed must have a non-blank source and id.");
 				}
-				jdbcTemplate.update(INSERT_LISTING,
+				jdbcTemplate.update(SqliteListingSchema.INSERT_SEED_LISTING,
 						listing.source(), listing.id(), listing.address(), listing.city(),
 						listing.state(), listing.zip(),
 						listing.price(), listing.bedrooms(), listing.bathrooms(), listing.sqft(), listing.latitude(),

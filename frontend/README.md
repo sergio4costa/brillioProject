@@ -44,6 +44,9 @@ The Vite development server proxies `/api` requests to the backend at
 ./mvnw spring-boot:run
 ```
 
+To target another backend, set `VITE_API_URL` before starting Vite, for example
+`VITE_API_URL=http://localhost:8081`.
+
 ## Run tests
 
 Run the unit tests:
@@ -67,6 +70,8 @@ npm run test:coverage
 ```
 
 The command enforces 100% coverage for statements, branches, functions, and lines.
+Bootstrap files, test setup, and type-only files are intentionally excluded from
+the production-code coverage scope.
 
 [Open the frontend coverage report](coverage/index.html)
 

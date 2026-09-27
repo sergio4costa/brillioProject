@@ -13,19 +13,20 @@ const renderApp = () => {
 };
 
 describe('App routing', () => {
-  it('renders listing search at the root route', () => {
+  it('renders a loading fallback and then listing search at the root route', async () => {
     window.history.pushState({}, '', '/');
     renderApp();
 
-    expect(screen.getByText('Listing Search Service')).toBeInTheDocument();
+    expect(screen.getByLabelText('Loading page')).toBeInTheDocument();
+    expect(await screen.findByText('Listing Search Service')).toBeInTheDocument();
   });
 
-  it('renders the not found page for an unknown route and returns home', () => {
+  it('renders the not found page for an unknown route and returns home', async () => {
     window.history.pushState({}, '', '/unknown');
     renderApp();
 
-    expect(screen.getByText('Page not found')).toBeInTheDocument();
+    expect(await screen.findByText('Page not found')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('link', { name: 'Back to listing search' }));
-    expect(screen.getByText('Listing Search Service')).toBeInTheDocument();
+    expect(await screen.findByText('Listing Search Service')).toBeInTheDocument();
   });
 });

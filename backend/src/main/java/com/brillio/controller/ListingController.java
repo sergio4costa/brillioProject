@@ -2,7 +2,8 @@ package com.brillio.controller;
 
 import com.brillio.dto.ListingSearchCriteria;
 import com.brillio.dto.ListingSearchPage;
-import com.brillio.entity.Listing;
+import com.brillio.dto.ListingCreateRequest;
+import com.brillio.dto.ListingResponse;
 import com.brillio.service.ListingSearchService;
 import com.brillio.service.ListingService;
 import org.springframework.http.HttpStatus;
@@ -28,13 +29,6 @@ public class ListingController {
 		this.listingService = listingService;
 	}
 
-	@GetMapping("/{source}/{id}")
-	public Listing findBySourceAndId(
-			@PathVariable String source,
-			@PathVariable String id) {
-		return listingService.findBySourceAndId(source, id);
-	}
-
 	@GetMapping
 	public ListingSearchPage search(
 			@RequestParam(name = "minPrice", required = false) BigDecimal minPrice,
@@ -50,10 +44,17 @@ public class ListingController {
 				minPrice, maxPrice, minBedrooms, city, keyword, targetBudget, page, pageSize));
 	}
 
+	@GetMapping("/{source}/{id}")
+	public ListingResponse findBySourceAndId(
+			@PathVariable String source,
+			@PathVariable String id) {
+		return listingService.findBySourceAndId(source, id);
+	}
+	
 	@PostMapping
 	@ResponseStatus(HttpStatus.CREATED)
-	public Listing create(@RequestBody Listing listing) {
-		return listingService.create(listing);
+	public ListingResponse create(@RequestBody ListingCreateRequest request) {
+		return listingService.create(request);
 	}
 	
 }
