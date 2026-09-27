@@ -9,6 +9,8 @@ export interface Listing {
   readonly bedrooms: number | null
   readonly bathrooms: number | null
   readonly sqft: number | null
+  readonly latitude: number | null
+  readonly longitude: number | null
   readonly listedDate: string | null
   readonly status: string
   readonly description: string
@@ -27,7 +29,24 @@ export interface ListingSearchPage {
   readonly totalPages: number
 }
 
-export type ListingSortField = 'ids' | 'address' | 'location' | 'price' | 'details' | 'status' | 'relevance'
+export interface ListingFilterOptions {
+  readonly cities: readonly string[]
+  readonly bedrooms: readonly number[]
+  readonly minPrice: number | null
+  readonly maxPrice: number | null
+}
+
+export type ListingSortField =
+  | 'ids'
+  | 'address'
+  | 'location'
+  | 'price'
+  | 'bedrooms'
+  | 'bathrooms'
+  | 'sqft'
+  | 'description'
+  | 'status'
+  | 'relevance'
 
 export type SortDirection = 'asc' | 'desc'
 

@@ -3,11 +3,12 @@ import {
   Box,
   Button,
   CircularProgress,
+  Alert,
   Paper,
   Typography,
 } from '@mui/material';
 import FilterFields from './FilterFields';
-import type { ListingSearchFilters } from '../../types/listing';
+import type { ListingFilterOptions, ListingSearchFilters } from '../../types/listing';
 
 interface FilterPanelProps {
   readonly filters: ListingSearchFilters
@@ -15,9 +16,21 @@ interface FilterPanelProps {
   readonly onSubmit: () => void
   readonly onClear: () => void
   readonly isLoading: boolean
+  readonly filterOptions?: ListingFilterOptions
+  readonly isFilterOptionsLoading: boolean
+  readonly hasFilterOptionsError: boolean
 }
 
-const FilterPanel = ({ filters, onChange, onSubmit, onClear, isLoading }: FilterPanelProps) => {
+const FilterPanel = ({
+  filters,
+  onChange,
+  onSubmit,
+  onClear,
+  isLoading,
+  filterOptions,
+  isFilterOptionsLoading,
+  hasFilterOptionsError,
+}: FilterPanelProps) => {
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     onSubmit();
@@ -26,7 +39,13 @@ const FilterPanel = ({ filters, onChange, onSubmit, onClear, isLoading }: Filter
   return (
     <Paper className="filter-panel" component="form" onSubmit={ handleSubmit }>
       <Typography variant="h2">Search criteria</Typography>
-      <FilterFields filters={ filters } onChange={ onChange } />
+      { hasFilterOptionsError && <Alert severity="error">Unable to load available filters.</Alert> }
+      <FilterFields
+        filters={ filters }
+        filterOptions={ filterOptions }
+        isFilterOptionsLoading={ isFilterOptionsLoading }
+        onChange={ onChange }
+      />
       <Box className="filter-actions">
         <Button type="button" color="inherit" onClick={ onClear }>Clear</Button>
         <Button

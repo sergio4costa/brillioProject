@@ -1,16 +1,34 @@
-import type { ListingSearchFilters, ListingSearchPage } from '../types/listing';
-import { listingSearchPageSchema } from '../schemas/listingSchemas';
+import type {
+  ListingSearchFilters,
+  ListingSearchPage,
+  ListingFilterOptions,
+  ListingSortField,
+  SortDirection,
+} from '../types/listing';
+import { listingFilterOptionsSchema, listingSearchPageSchema } from '../schemas/listingSchemas';
 
 const API_PATH = '/api/listings';
+
+const getListingFilterOptions = async (): Promise<ListingFilterOptions> => {
+  const response = await fetch(`${API_PATH}/filter-options`);
+  if (!response.ok) {
+    throw new Error('Unable to load listing filter options.');
+  }
+  return listingFilterOptionsSchema.parse(await response.json());
+};
 
 const searchListings = async (
   filters: ListingSearchFilters,
   page: number,
+  sortBy: ListingSortField,
+  sortDirection: SortDirection,
 ): Promise<ListingSearchPage> => {
   const params = new URLSearchParams({
     targetBudget: filters.targetBudget,
     page: String(page),
     pageSize: String(filters.pageSize),
+    sortBy: sortBy.toUpperCase(),
+    sortDirection: sortDirection.toUpperCase(),
   });
   const optionalFilters: Readonly<Record<string, string>> = {
     minPrice: filters.minPrice,
@@ -29,4 +47,4 @@ const searchListings = async (
   return listingSearchPageSchema.parse(await response.json());
 };
 
-export { searchListings };
+export { getListingFilterOptions, searchListings };

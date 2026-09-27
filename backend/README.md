@@ -39,14 +39,21 @@ flowchart LR
 | `targetBudget` | Yes | Positive budget used for relevance ranking |
 | `page` | Yes | One-based result page |
 | `pageSize` | Yes | Positive page size, bounded by `app.listings.search.max-page-size` |
+| `sortBy` | No | `IDS`, `ADDRESS`, `LOCATION`, `PRICE`, `BEDROOMS`, `BATHROOMS`, `SQFT`, `DESCRIPTION`, `STATUS`, or `RELEVANCE`; defaults to `RELEVANCE` |
+| `sortDirection` | No | `ASC` or `DESC`; defaults to `DESC` |
+
+Interactive API documentation is available at
+[Swagger UI](http://localhost:8080/swagger-ui/index.html) while the backend is running.
 
 Example:
 
 ```text
-GET /api/listings?city=Vienna&minPrice=400000&maxPrice=600000&minBedrooms=3&keyword=yard&targetBudget=500000&page=1&pageSize=10
+GET /api/listings?city=Vienna&minPrice=400000&maxPrice=600000&minBedrooms=3&keyword=yard&targetBudget=500000&page=1&pageSize=10&sortBy=PRICE&sortDirection=DESC
 ```
 
-The response contains `results`, `page`, `pageSize`, `totalResults`, and `totalPages`. Each result has a `listing` and its `relevanceScore`. An out-of-range page returns an empty `results` array with the matching totals. A valid search with no city matches returns HTTP 200 and an empty page. Invalid values return HTTP 400 with a Problem Details `detail` message.
+Sorting is applied across all matching listings before pagination. `RELEVANCE` uses the default relevance ranking. The response contains `results`, `page`, `pageSize`, `totalResults`, and `totalPages`. Each result has a `listing` and its `relevanceScore`. An out-of-range page returns an empty `results` array with the matching totals. A valid search with no city matches returns HTTP 200 and an empty page. Invalid values return HTTP 400 with a Problem Details `detail` message.
+
+`GET /api/listings/filter-options` returns the distinct stored cities and bedroom counts, plus the current minimum and maximum listing prices for building search controls from database values.
 
 ## Listing endpoints
 
@@ -108,10 +115,20 @@ Run tests, Checkstyle, PMD, and generate the JaCoCo report:
 ./mvnw verify
 ```
 
-The build also enforces a minimum 90% JaCoCo coverage for instructions, branches,
-and lines.
+The build enforces 100% JaCoCo coverage for instructions, branches, lines, and
+methods.
 
 [Open the backend coverage report](target/site/jacoco/index.html)
+
+To open the report over HTTP, run `./mvnw verify` from `backend/`, then start a
+static server from the repository root:
+
+```bash
+python3 -m http.server 4175 --directory backend/target/site/jacoco
+```
+
+The report is then available at
+[http://localhost:4175/index.html](http://localhost:4175/index.html).
 
 The backend uses a local SQLite database at `./listings.db`. On first startup it
 creates the schema and imports `src/main/resources/data/sample_listings.json`.

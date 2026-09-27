@@ -30,6 +30,15 @@ final class SqliteListingSchema {
 			+ SqliteListingNames.ID + ") DO NOTHING";
 
 	static final String COUNT_LISTINGS = "SELECT COUNT(*) FROM " + SqliteListingNames.TABLE;
+	static final String SELECT_CITIES = "SELECT " + SqliteListingNames.CITY + " FROM "
+			+ SqliteListingNames.TABLE + " WHERE " + SqliteListingNames.CITY + " IS NOT NULL AND TRIM("
+			+ SqliteListingNames.CITY + ") <> '' GROUP BY " + SqliteListingNames.CITY + " COLLATE NOCASE ORDER BY "
+			+ SqliteListingNames.CITY + " COLLATE NOCASE";
+	static final String SELECT_BEDROOM_OPTIONS = "SELECT DISTINCT " + SqliteListingNames.BEDROOMS + " FROM "
+			+ SqliteListingNames.TABLE + " WHERE " + SqliteListingNames.BEDROOMS + " IS NOT NULL ORDER BY "
+			+ SqliteListingNames.BEDROOMS;
+	static final String SELECT_PRICE_BOUNDS = "SELECT MIN(" + SqliteListingNames.PRICE + ") AS min_price, MAX("
+			+ SqliteListingNames.PRICE + ") AS max_price FROM " + SqliteListingNames.TABLE;
 
 	static final String CREATE_TABLE = """
 			CREATE TABLE IF NOT EXISTS %s (
@@ -67,5 +76,5 @@ final class SqliteListingSchema {
       static final String CREATE_BEDROOMS_INDEX = "CREATE INDEX IF NOT EXISTS idx_listings_bedrooms ON "
 			+ SqliteListingNames.TABLE + "(" + SqliteListingNames.BEDROOMS + ")";
 
-	private SqliteListingSchema() {}
+	private SqliteListingSchema() { }
 }

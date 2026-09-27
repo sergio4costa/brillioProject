@@ -4,8 +4,16 @@ import type { ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import ListingSearch from '../views/listingSearch';
 
-const { searchListingsMock } = vi.hoisted(() => ({ searchListingsMock: vi.fn() }));
-vi.mock('../services/listingService', () => ({ searchListings: searchListingsMock }));
+const { searchListingsMock, filterOptionsMock } = vi.hoisted(() => ({
+  searchListingsMock: vi.fn(),
+  filterOptionsMock: vi.fn().mockResolvedValue({
+    cities: ['Springfield'], bedrooms: [2, 3], minPrice: 300000, maxPrice: 800000,
+  }),
+}));
+vi.mock('../services/listingService', () => ({
+  getListingFilterOptions: filterOptionsMock,
+  searchListings: searchListingsMock,
+}));
 
 const createWrapper = () => {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -32,7 +40,7 @@ describe('ListingSearch', () => {
   it('shows empty results after a successful search', async () => {
     searchListingsMock.mockResolvedValue(RESULT);
     render(<ListingSearch />, { wrapper: createWrapper() });
-    const budget = screen.getByLabelText('Target budget *');
+      const budget = screen.getByLabelText('Exact amount');
 
     fireEvent.change(budget, { target: { value: '500000' } });
     fireEvent.click(screen.getByRole('button', { name: 'Search listings' }));
@@ -49,6 +57,7 @@ describe('ListingSearch', () => {
         listing: {
           id: 'A1', source: 'MLS_A', address: '123 Main St', city: 'Springfield', state: 'VA', zip: '22150',
           price: 450000, bedrooms: 2, bathrooms: 1.5, sqft: 980,
+          latitude: null, longitude: null,
           listedDate: null, status: 'active', description: 'Condo.',
         },
         relevanceScore: 90,
@@ -56,16 +65,24 @@ describe('ListingSearch', () => {
     });
     render(<ListingSearch />, { wrapper: createWrapper() });
 
-    fireEvent.change(screen.getByLabelText('Target budget *'), { target: { value: '500000' } });
+      fireEvent.change(screen.getByLabelText('Exact amount'), { target: { value: '500000' } });
     fireEvent.click(screen.getByRole('button', { name: 'Search listings' }));
 
     expect(await screen.findByText('123 Main St')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Price' }));
+    await waitFor(() => expect(searchListingsMock).toHaveBeenLastCalledWith(
+      expect.objectContaining({ targetBudget: '500000' }),
+      1,
+      'price',
+      'desc',
+    ));
   });
 
   it('shows the API error after a failed search', async () => {
     searchListingsMock.mockRejectedValue(new Error('Search unavailable.'));
     render(<ListingSearch />, { wrapper: createWrapper() });
-    fireEvent.change(screen.getByLabelText('Target budget *'), { target: { value: '500000' } });
+      fireEvent.change(screen.getByLabelText('Exact amount'), { target: { value: '500000' } });
     fireEvent.click(screen.getByRole('button', { name: 'Search listings' }));
 
     expect(await screen.findByText('Search unavailable.')).toBeInTheDocument();

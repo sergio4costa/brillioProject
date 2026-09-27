@@ -18,5 +18,5 @@ final class SqliteListingNames {
 	static final String STATUS = "status";
 	static final String DESCRIPTION = "description";
 
-	private SqliteListingNames() {}
+	private SqliteListingNames() { }
 }

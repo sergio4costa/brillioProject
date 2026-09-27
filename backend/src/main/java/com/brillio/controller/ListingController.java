@@ -2,6 +2,9 @@ package com.brillio.controller;
 
 import com.brillio.dto.ListingSearchCriteria;
 import com.brillio.dto.ListingSearchPage;
+import com.brillio.dto.ListingFilterOptions;
+import com.brillio.dto.ListingSortField;
+import com.brillio.dto.SortDirection;
 import com.brillio.dto.ListingCreateRequest;
 import com.brillio.dto.ListingResponse;
 import com.brillio.service.ListingSearchService;
@@ -38,10 +41,17 @@ public class ListingController {
 			@RequestParam(name = "keyword", required = false) String keyword,
 			@RequestParam(name = "targetBudget") BigDecimal targetBudget,
 			@RequestParam(name = "page") int page,
-			@RequestParam(name = "pageSize") int pageSize
+			@RequestParam(name = "pageSize") int pageSize,
+			@RequestParam(name = "sortBy", defaultValue = "RELEVANCE") ListingSortField sortBy,
+			@RequestParam(name = "sortDirection", defaultValue = "DESC") SortDirection sortDirection
 		) {
 		return listingSearchService.search(new ListingSearchCriteria(
-				minPrice, maxPrice, minBedrooms, city, keyword, targetBudget, page, pageSize));
+				minPrice, maxPrice, minBedrooms, city, keyword, targetBudget, page, pageSize, sortBy, sortDirection));
+	}
+
+	@GetMapping("/filter-options")
+	public ListingFilterOptions filterOptions() {
+		return listingSearchService.filterOptions();
 	}
 
 	@GetMapping("/{source}/{id}")

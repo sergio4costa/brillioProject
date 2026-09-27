@@ -37,6 +37,59 @@ class ListingControllerIntegrationTest {
 			.andExpect(jsonPath("$.status").value("active"));
 	}
 
+	@Test
+	void sortsGloballyByRequestedPriceBeforePaginating() throws Exception {
+		mockMvc.perform(post("/api/listings")
+				.contentType(MediaType.APPLICATION_JSON)
+				.content(sortedListingJson("SORT_LOW", 400000)))
+			.andExpect(status().isCreated());
+		mockMvc.perform(post("/api/listings")
+				.contentType(MediaType.APPLICATION_JSON)
+				.content(sortedListingJson("SORT_HIGH", 700000)))
+			.andExpect(status().isCreated());
+
+		mockMvc.perform(get("/api/listings")
+				.param("city", "SortCity")
+				.param("targetBudget", "500000")
+				.param("page", "1")
+				.param("pageSize", "1")
+				.param("sortBy", "PRICE")
+				.param("sortDirection", "DESC"))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.results[0].listing.id").value("SORT_HIGH"))
+			.andExpect(jsonPath("$.totalResults").value(2))
+			.andExpect(jsonPath("$.totalPages").value(2));
+
+		mockMvc.perform(get("/api/listings")
+				.param("city", "SortCity")
+				.param("targetBudget", "500000")
+				.param("page", "2")
+				.param("pageSize", "1")
+				.param("sortBy", "PRICE")
+				.param("sortDirection", "DESC"))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.results[0].listing.id").value("SORT_LOW"));
+	}
+
+	@Test
+	void returnsFilterOptionsFromStoredListings() throws Exception {
+		mockMvc.perform(get("/api/listings/filter-options"))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.cities").isArray())
+			.andExpect(jsonPath("$.cities").isNotEmpty())
+			.andExpect(jsonPath("$.bedrooms").isArray())
+			.andExpect(jsonPath("$.minPrice").isNumber())
+			.andExpect(jsonPath("$.maxPrice").isNumber());
+	}
+
+	private String sortedListingJson(String id, int price) {
+		return """
+				{"id":"%s","source":"TEST","address":"1 Sort St","city":"SortCity",
+				"state":"VA","zip":"22150","price":%d,"bedrooms":2,"bathrooms":1.0,
+				"sqft":900,"listedDate":"2026-09-25","status":"active","description":"Sorted test"}
+				""".formatted(id, price);
+	}
+
 	private String listingJson() {
 		return """
 				{"id":"INTEGRATION","source":"TEST","address":"1 Integration St","city":"Austin",

@@ -2,6 +2,8 @@ package com.brillio.service;
 
 import com.brillio.config.ListingSearchProperties;
 import com.brillio.dto.ListingSearchCriteria;
+import com.brillio.dto.ListingSortField;
+import com.brillio.dto.SortDirection;
 import com.brillio.exception.InvalidListingSearchException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -69,6 +71,19 @@ class ListingInputValidationServiceTest {
 				null, null, null, new BigDecimal("450000"), 1, 26)));
 	}
 
+	@Test
+	void rejectsMissingSortFieldOrDirection() {
+		ListingSearchCriteria missingSortField = new ListingSearchCriteria(
+				null, null, null, null, null, new BigDecimal("450000"), 1, 10,
+				null, SortDirection.DESC);
+		ListingSearchCriteria missingSortDirection = new ListingSearchCriteria(
+				null, null, null, null, null, new BigDecimal("450000"), 1, 10,
+				ListingSortField.RELEVANCE, null);
+
+		assertThrows(InvalidListingSearchException.class, () -> validationService.validate(missingSortField));
+		assertThrows(InvalidListingSearchException.class, () -> validationService.validate(missingSortDirection));
+	}
+
 	private ListingSearchCriteria criteria(
 			BigDecimal minPrice,
 			BigDecimal maxPrice,
@@ -76,6 +91,7 @@ class ListingInputValidationServiceTest {
 			BigDecimal targetBudget,
 			int page,
 			int pageSize) {
-		return new ListingSearchCriteria(minPrice, maxPrice, minBedrooms, null, null, targetBudget, page, pageSize);
+		return new ListingSearchCriteria(minPrice, maxPrice, minBedrooms, null, null, targetBudget,
+				page, pageSize, ListingSortField.RELEVANCE, SortDirection.DESC);
 	}
 }

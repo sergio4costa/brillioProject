@@ -10,6 +10,8 @@ public record ListingSearchCriteria(
 		String keyword,
 		BigDecimal targetBudget,
 		int page,
-		int pageSize
+		int pageSize,
+		ListingSortField sortBy,
+		SortDirection sortDirection
 	) {
 }

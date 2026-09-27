@@ -38,6 +38,67 @@
 	margin: 20px 0;
 }
 
+.filter-control {
+	min-width: 0;
+}
+
+.filter-control-wide {
+	grid-column: span 2;
+}
+
+.price-control {
+	display: grid;
+	align-content: start;
+	gap: 12px;
+	padding: 12px 0 16px;
+	border-bottom: 1px solid color-mix(in srgb, var(--color-accent) 20%, white);
+}
+
+.price-control-heading {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	align-items: center;
+	gap: 12px;
+}
+
+.price-range-inputs {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(120px, 150px));
+	gap: 8px;
+}
+
+.price-control .MuiSlider-root {
+	width: calc(100% - 16px);
+	justify-self: center;
+	color: var(--color-accent);
+}
+
+.budget-exact-input {
+	width: 180px;
+}
+
+.price-range-layout {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	align-items: center;
+	padding: 0 8px;
+}
+
+.price-control-limits {
+	display: flex;
+	justify-content: space-between;
+}
+
+.price-control input::-webkit-outer-spin-button,
+.price-control input::-webkit-inner-spin-button {
+	margin: 0;
+	-webkit-appearance: none;
+}
+
+.price-control input[type='number'] {
+	-moz-appearance: textfield;
+}
+
 .filter-actions {
 	display: flex;
 	justify-content: flex-end;
@@ -53,6 +114,31 @@
 
 .property-address {
 	font-weight: 600;
+}
+
+.map-action {
+	color: var(--color-accent);
+	white-space: nowrap;
+}
+
+.relevance-indicator {
+	display: flex;
+	min-width: 112px;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 8px;
+}
+
+.relevance-meter {
+	width: 64px;
+	height: 6px;
+	border-radius: 3px;
+	background-color: color-mix(in srgb, var(--color-accent) 18%, white);
+}
+
+.relevance-meter .MuiLinearProgress-bar {
+	border-radius: inherit;
+	background-color: var(--color-accent);
 }
 
 .status {
@@ -131,6 +217,27 @@
 
 	.filter-grid {
 		grid-template-columns: 1fr;
+	}
+
+	.filter-control-wide {
+		grid-column: auto;
+	}
+
+.price-control-heading {
+	grid-template-columns: minmax(0, 1fr);
+	align-items: start;
+}
+
+.price-range-inputs {
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.budget-exact-input {
+	width: 100%;
+}
+
+	.price-range-layout {
+	padding: 0 6px;
 	}
 
 	.filter-panel {

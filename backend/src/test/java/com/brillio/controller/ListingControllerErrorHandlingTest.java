@@ -11,6 +11,8 @@ import com.brillio.service.ListingService;
 import com.brillio.dto.ListingSearchCriteria;
 import com.brillio.dto.ListingSearchPage;
 import com.brillio.dto.ListingSearchResult;
+import com.brillio.dto.ListingSortField;
+import com.brillio.dto.SortDirection;
 import com.brillio.entity.Listing;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -78,7 +80,7 @@ class ListingControllerErrorHandlingTest {
 
 		verify(listingSearchService).search(eq(new ListingSearchCriteria(
 				new BigDecimal("400000"), new BigDecimal("600000"), 3, "Austin", "yard",
-				new BigDecimal("500000"), 2, 5)));
+				new BigDecimal("500000"), 2, 5, ListingSortField.RELEVANCE, SortDirection.DESC)));
 	}
 
 	@Test

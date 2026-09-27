@@ -45,9 +45,13 @@ class ListingServiceTest {
 	void rejectsMissingListingKeyBeforeInsert() {
 		ListingCreateRequest missingSource = request("A1", "");
 		ListingCreateRequest missingId = request("", "MLS_A");
+		ListingCreateRequest nullSource = requestWithKey("A1", null, "active");
+		ListingCreateRequest nullId = requestWithKey(null, "MLS_A", "active");
 
 		assertThrows(InvalidListingException.class, () -> listingService.create(missingSource));
 		assertThrows(InvalidListingException.class, () -> listingService.create(missingId));
+		assertThrows(InvalidListingException.class, () -> listingService.create(nullSource));
+		assertThrows(InvalidListingException.class, () -> listingService.create(nullId));
 		assertThrows(InvalidListingException.class, () -> listingService.create(null));
 		verify(listingRepository, never()).insert(null);
 	}
@@ -64,6 +68,8 @@ class ListingServiceTest {
 				() -> listingService.create(requestWith(null, null, null, -1, "active")));
 		assertThrows(InvalidListingException.class,
 				() -> listingService.create(requestWith(null, null, null, null, "unknown")));
+		assertThrows(InvalidListingException.class,
+				() -> listingService.create(requestWithKey("A1", "MLS_A", null)));
 	}
 
 	@Test
@@ -100,9 +106,13 @@ class ListingServiceTest {
 	}
 
 	private ListingCreateRequest request(String id, String source) {
+		return requestWithKey(id, source, "active");
+	}
+
+	private ListingCreateRequest requestWithKey(String id, String source, String status) {
 		return new ListingCreateRequest(id, source, "1 Main St", "Vienna", "VA", "22180",
 				new BigDecimal("500000"), 3, 2.0, 1200, 38.9, -77.2,
-				LocalDate.parse("2026-09-25"), "active", "Fenced yard");
+				LocalDate.parse("2026-09-25"), status, "Fenced yard");
 	}
 
 	private ListingCreateRequest requestWith(

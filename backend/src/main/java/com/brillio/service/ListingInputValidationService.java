@@ -36,5 +36,8 @@ public class ListingInputValidationService {
 			throw new InvalidListingSearchException("pageSize must be between 1 and "
 					+ searchProperties.maxPageSize() + ".");
 		}
+		if (criteria.sortBy() == null || criteria.sortDirection() == null) {
+			throw new InvalidListingSearchException("sortBy and sortDirection are required.");
+		}
 	}
 }

@@ -15,9 +15,15 @@ const ListingSearch = () => {
     clearSearch,
     draftFilters,
     filters,
+    filterOptions,
+    filterOptionsError,
+    isFilterOptionsLoading,
     searchQuery,
     setPage,
+    sortBy,
+    sortDirection,
     submitSearch,
+    updateSort,
     updateFilter,
   } = useListingSearch();
   const pageData = searchQuery.data;
@@ -36,6 +42,9 @@ const ListingSearch = () => {
           onSubmit={ submitSearch }
           onClear={ clearSearch }
           isLoading={ searchQuery.isFetching }
+          filterOptions={ filterOptions }
+          isFilterOptionsLoading={ isFilterOptionsLoading }
+          hasFilterOptionsError={ filterOptionsError }
         />
         <Box className="results-header">
           <Box>
@@ -50,7 +59,13 @@ const ListingSearch = () => {
           <Alert severity="info">No listings match these criteria.</Alert>
         ) }
         { pageData && pageData.results.length > 0 && (
-          <ListingTable data={ pageData } onPageChange={ setPage } />
+          <ListingTable
+            data={ pageData }
+            sortBy={ sortBy }
+            sortDirection={ sortDirection }
+            onPageChange={ setPage }
+            onSortChange={ updateSort }
+          />
         ) }
       </Container>
     </Box>

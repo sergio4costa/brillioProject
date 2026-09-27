@@ -13,6 +13,12 @@ Web application for searching and reviewing property listings, with results rank
 - **Backend:** JUnit and Spring Boot Test for automated tests; JaCoCo for coverage; Checkstyle for Java style checks; and PMD for static analysis.
 - **Frontend:** Vitest and React Testing Library for tests; V8-based coverage via `@vitest/coverage-v8`; and ESLint with stylistic rules for TypeScript and React.
 
+## API and Test Reports
+
+- [Swagger UI](http://localhost:8080/swagger-ui/index.html) — requires the backend to be running.
+- [Frontend coverage report](http://localhost:5174/coverage/index.html) — available while the Vite server is running on port 5174.
+- [Backend JaCoCo report](http://localhost:4175/index.html) — generate it with `./mvnw verify` from `backend/`, then serve it from the repository root with `python3 -m http.server 4175 --directory backend/target/site/jacoco`.
+
 ## High-Level Architecture
 
 ```mermaid

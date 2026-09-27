@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import {
   Box,
+  LinearProgress,
+  IconButton,
   Paper,
   Table,
   TableBody,
@@ -12,7 +14,9 @@ import {
   TableSortLabel,
   Typography,
 } from '@mui/material';
-import { useState } from 'react';
+import PlaceOutlinedIcon from '@mui/icons-material/PlaceOutlined';
+import Tooltip from '@mui/material/Tooltip';
+import GOOGLE_MAPS_SEARCH_URL from '../../constants/googleMaps';
 import INITIAL_SORT_DIRECTION from '../../constants/listingSort';
 import type {
   ListingSearchPage,
@@ -20,15 +24,17 @@ import type {
   ListingSortField,
   SortDirection,
 } from '../../types/listing';
-import sortListingResults from '../../utils/sortListingResults';
 
 interface ListingTableProps {
   readonly data: ListingSearchPage
+  readonly sortBy: ListingSortField
+  readonly sortDirection: SortDirection
   readonly onPageChange: (page: number) => void
+  readonly onSortChange: (field: ListingSortField, direction: SortDirection) => void
 }
 
 type TableColumn = {
-  readonly key: ListingSortField
+  readonly key: ListingSortField | 'map'
   readonly label: string
   readonly align?: 'right'
   readonly render: (result: ListingSearchResult) => ReactNode
@@ -62,19 +68,53 @@ const TABLE_COLUMNS: readonly TableColumn[] = [
     render: ({ listing }) => `${listing.city}, ${listing.state} ${listing.zip}`,
   },
   {
+    key: 'map',
+    label: 'Map',
+    render: ({ listing }) => {
+      if (listing.latitude === null || listing.longitude === null) return '—';
+
+      const coordinates = encodeURIComponent(`${listing.latitude},${listing.longitude}`);
+      return (
+        <Tooltip title="Open in Google Maps">
+          <IconButton
+          className="map-action"
+          component="a"
+          href={ `${GOOGLE_MAPS_SEARCH_URL}?api=1&query=${coordinates}` }
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={ `Open ${listing.address} in Google Maps` }
+          size="small"
+        >
+            <PlaceOutlinedIcon fontSize="small" />
+          </IconButton>
+        </Tooltip>
+      );
+    },
+  },
+  {
     key: 'price',
     label: 'Price',
     render: ({ listing }) => listing.price === null ? 'N/A' : currencyFormatter.format(listing.price),
   },
   {
-    key: 'details',
-    label: 'Details',
-    render: ({ listing }) => (
-      <>
-        { listing.bedrooms ?? '—' } bd · { listing.bathrooms ?? '—' } ba ·
-        { listing.sqft?.toLocaleString() ?? '—' } sqft
-      </>
-    ),
+    key: 'bedrooms',
+    label: 'Bedrooms',
+    render: ({ listing }) => listing.bedrooms ?? '—',
+  },
+  {
+    key: 'bathrooms',
+    label: 'Bathrooms',
+    render: ({ listing }) => listing.bathrooms ?? '—',
+  },
+  {
+    key: 'sqft',
+    label: 'Sq Ft',
+    render: ({ listing }) => listing.sqft?.toLocaleString() ?? '—',
+  },
+  {
+    key: 'description',
+    label: 'Description',
+    render: ({ listing }) => listing.description || '—',
   },
   {
     key: 'status',
@@ -87,71 +127,76 @@ const TABLE_COLUMNS: readonly TableColumn[] = [
     key: 'relevance',
     label: 'Relevance',
     align: 'right',
-    render: ({ relevanceScore }) => `${relevanceScore.toFixed(1)}%`,
+    render: ({ relevanceScore }) => (
+      <Box className="relevance-indicator">
+        <LinearProgress
+          className="relevance-meter"
+          variant="determinate"
+          value={ relevanceScore }
+          aria-label={ `Relevance ${relevanceScore.toFixed(1)} percent` }
+        />
+        <Typography variant="body2">{ relevanceScore.toFixed(1) }%</Typography>
+      </Box>
+    ),
   },
 ];
 
-const ListingTable = ({ data, onPageChange }: ListingTableProps) => {
-  const [sortState, setSortState] = useState<{
-    readonly field: ListingSortField
-    readonly direction: SortDirection
-  } | null>(null);
-
+const ListingTable = ({ data, sortBy, sortDirection, onPageChange, onSortChange }: ListingTableProps) => {
   const handleSort = (field: ListingSortField) => {
-    setSortState((current) => (current?.field === field
-      ? { field, direction: current.direction === 'asc' ? 'desc' : 'asc' }
-      : { field, direction: INITIAL_SORT_DIRECTION[field] }));
+    let direction = INITIAL_SORT_DIRECTION[field];
+    if (sortBy === field) {
+      direction = sortDirection === 'asc' ? 'desc' : 'asc';
+    }
+    onSortChange(field, direction);
   };
-
-  const results = sortState
-    ? sortListingResults(data.results, sortState.field, sortState.direction)
-    : data.results;
 
   return (
     <Paper>
-    <TableContainer>
-      <Table>
-        <TableHead>
-          <TableRow>
-            { TABLE_COLUMNS.map(({ key, label, align }) => (
-              <TableCell
-                key={ key }
-                align={ align }
-                sortDirection={ sortState?.field === key ? sortState.direction : false }
-              >
-                <TableSortLabel
-                  active={ sortState?.field === key }
-                  direction={ sortState?.field === key ? sortState.direction : INITIAL_SORT_DIRECTION[key] }
-                  onClick={ () => handleSort(key) }
+      <TableContainer>
+        <Table>
+          <TableHead>
+            <TableRow>
+              { TABLE_COLUMNS.map(({ key, label, align }) => (
+                <TableCell
+                  key={ key }
+                  align={ align }
+                  sortDirection={ key !== 'map' && sortBy === key ? sortDirection : false }
                 >
-                  { label }
-                </TableSortLabel>
-              </TableCell>
-            )) }
-          </TableRow>
-        </TableHead>
-        <TableBody>
-          { results.map((result) => (
-            <TableRow key={ `${result.listing.source}-${result.listing.id}` } hover>
-              { TABLE_COLUMNS.map(({ key, align, render }) => (
-                <TableCell key={ key } align={ align }>{ render(result) }</TableCell>
+                  { key === 'map' ? label : (
+                    <TableSortLabel
+                      active={ sortBy === key }
+                      direction={ sortBy === key ? sortDirection : INITIAL_SORT_DIRECTION[key] }
+                      onClick={ () => handleSort(key) }
+                    >
+                      { label }
+                    </TableSortLabel>
+                  ) }
+                </TableCell>
               )) }
             </TableRow>
-          )) }
-        </TableBody>
-      </Table>
-    </TableContainer>
-    { data.totalPages > 1 && (
-      <TablePagination
-        component="div"
-        count={ data.totalResults }
-        page={ data.page - 1 }
-        onPageChange={ (_, nextPage) => onPageChange(nextPage + 1) }
-        rowsPerPage={ data.pageSize }
-        rowsPerPageOptions={ [data.pageSize] }
-      />
-    ) }
-  </Paper>
+          </TableHead>
+          <TableBody>
+            { data.results.map((result) => (
+              <TableRow key={ `${result.listing.source}-${result.listing.id}` } hover>
+                { TABLE_COLUMNS.map(({ key, align, render }) => (
+                  <TableCell key={ key } align={ align }>{ render(result) }</TableCell>
+                )) }
+              </TableRow>
+            )) }
+          </TableBody>
+        </Table>
+      </TableContainer>
+      { data.totalPages > 1 && (
+        <TablePagination
+          component="div"
+          count={ data.totalResults }
+          page={ data.page - 1 }
+          onPageChange={ (_, nextPage) => onPageChange(nextPage + 1) }
+          rowsPerPage={ data.pageSize }
+          rowsPerPageOptions={ [data.pageSize] }
+        />
+      ) }
+    </Paper>
   );
 };
 

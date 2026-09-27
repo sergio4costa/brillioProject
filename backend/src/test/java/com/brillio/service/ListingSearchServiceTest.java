@@ -3,6 +3,8 @@ package com.brillio.service;
 import com.brillio.config.ListingSearchProperties;
 import com.brillio.dto.ListingSearchCriteria;
 import com.brillio.dto.ListingSearchPage;
+import com.brillio.dto.ListingSortField;
+import com.brillio.dto.SortDirection;
 import com.brillio.entity.Listing;
 import com.brillio.exception.InvalidListingSearchException;
 import com.brillio.repository.ListingRepository;
@@ -38,12 +40,11 @@ class ListingSearchServiceTest {
 	}
 
 	@Test
-	void ranksByBudgetAndRecencyAndReturnsRequestedPage() {
+	void scoresRepositoryPageAndReturnsGlobalTotals() {
 		Listing oldListing = listing("OLD", 500000, LocalDate.parse("2026-08-26"));
-		Listing recentListing = listing("NEW", 500000, LocalDate.parse("2026-09-25"));
 		ListingSearchCriteria criteria = criteria(2, 1);
-		List<Listing> candidates = List.of(oldListing, recentListing);
-		when(listingRepository.findCandidates(criteria)).thenReturn(candidates);
+		when(listingRepository.countCandidates(criteria)).thenReturn(2L);
+		when(listingRepository.findPage(criteria)).thenReturn(List.of(oldListing));
 
 		ListingSearchPage page = searchService.search(criteria);
 
@@ -51,38 +52,41 @@ class ListingSearchServiceTest {
 		assertEquals(2, page.totalPages());
 		assertEquals("OLD", page.results().getFirst().listing().id());
 		ListingSearchCriteria beyondLastPageCriteria = criteria(3, 1);
-		when(listingRepository.findCandidates(beyondLastPageCriteria)).thenReturn(candidates);
+		when(listingRepository.countCandidates(beyondLastPageCriteria)).thenReturn(2L);
+		when(listingRepository.findPage(beyondLastPageCriteria)).thenReturn(List.of());
 		ListingSearchPage beyondLastPage = searchService.search(beyondLastPageCriteria);
 		assertEquals(List.of(), beyondLastPage.results());
 		assertEquals(2, beyondLastPage.totalResults());
 	}
 
 	@Test
-	void breaksEqualScoresBySourceThenId() {
+	void preservesRepositoryOrderingWhileAddingRelevanceScores() {
 		ListingSearchCriteria criteria = criteria(1, 10);
-		when(listingRepository.findCandidates(criteria)).thenReturn(List.of(
+		when(listingRepository.countCandidates(criteria)).thenReturn(3L);
+		when(listingRepository.findPage(criteria)).thenReturn(List.of(
 				listing("B1", "MLS_B", 500000, LocalDate.parse("2026-09-25")),
 				listing("Z1", "MLS_A", 500000, LocalDate.parse("2026-09-25")),
 				listing("A1", "MLS_A", 500000, LocalDate.parse("2026-09-25"))));
 
 		ListingSearchPage page = searchService.search(criteria);
 
-		assertEquals(List.of("A1", "Z1", "B1"),
+		assertEquals(List.of("B1", "Z1", "A1"),
 				page.results().stream().map(result -> result.listing().id()).toList());
 	}
 
 	@Test
 	void rejectsInvalidCriteriaBeforeQueryingRepository() {
 		ListingSearchCriteria criteria = new ListingSearchCriteria(
-				null, null, null, null, null, null, 1, 10);
+				null, null, null, null, null, null, 1, 10, ListingSortField.RELEVANCE, SortDirection.DESC);
 
 		assertThrows(InvalidListingSearchException.class, () -> searchService.search(criteria));
-		verify(listingRepository, never()).findCandidates(criteria);
+		verify(listingRepository, never()).countCandidates(criteria);
+		verify(listingRepository, never()).findPage(criteria);
 	}
 
 	private ListingSearchCriteria criteria(int page, int pageSize) {
 		return new ListingSearchCriteria(null, null, null, null, null,
-				new BigDecimal("500000"), page, pageSize);
+				new BigDecimal("500000"), page, pageSize, ListingSortField.RELEVANCE, SortDirection.DESC);
 	}
 
 	private Listing listing(String id, long price, LocalDate listedDate) {

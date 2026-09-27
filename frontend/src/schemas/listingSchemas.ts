@@ -11,6 +11,8 @@ const listingSchema = z.object({
   bedrooms: z.number().nullable(),
   bathrooms: z.number().nullable(),
   sqft: z.number().nullable(),
+  latitude: z.number().nullable(),
+  longitude: z.number().nullable(),
   listedDate: z.string().nullable(),
   status: z.string(),
   description: z.string(),
@@ -29,4 +31,11 @@ const listingSearchPageSchema = z.object({
   totalPages: z.number(),
 });
 
-export { listingSearchPageSchema };
+const listingFilterOptionsSchema = z.object({
+  cities: z.array(z.string()),
+  bedrooms: z.array(z.number()),
+  minPrice: z.number().nullable(),
+  maxPrice: z.number().nullable(),
+});
+
+export { listingFilterOptionsSchema, listingSearchPageSchema };

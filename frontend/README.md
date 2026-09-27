@@ -75,6 +75,9 @@ the production-code coverage scope.
 
 [Open the frontend coverage report](coverage/index.html)
 
+With the Vite dev server running on port 5174, the report is also available at
+[http://localhost:5174/coverage/index.html](http://localhost:5174/coverage/index.html).
+
 ## Validation
 
 ```bash
