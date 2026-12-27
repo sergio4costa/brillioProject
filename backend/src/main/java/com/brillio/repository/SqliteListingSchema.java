@@ -30,14 +30,17 @@ final class SqliteListingSchema {
 			+ SqliteListingNames.ID + ") DO NOTHING";
 
 	static final String COUNT_LISTINGS = "SELECT COUNT(*) FROM " + SqliteListingNames.TABLE;
+
 	static final String SELECT_CITIES = "SELECT " + SqliteListingNames.CITY + " FROM "
 			+ SqliteListingNames.TABLE + " WHERE " + SqliteListingNames.CITY + " IS NOT NULL AND TRIM("
 			+ SqliteListingNames.CITY + ") <> '' GROUP BY " + SqliteListingNames.CITY + " COLLATE NOCASE ORDER BY "
 			+ SqliteListingNames.CITY + " COLLATE NOCASE";
-	static final String SELECT_BEDROOM_OPTIONS = "SELECT DISTINCT " + SqliteListingNames.BEDROOMS + " FROM "
+	
+			static final String SELECT_BEDROOM_OPTIONS = "SELECT DISTINCT " + SqliteListingNames.BEDROOMS + " FROM "
 			+ SqliteListingNames.TABLE + " WHERE " + SqliteListingNames.BEDROOMS + " IS NOT NULL ORDER BY "
 			+ SqliteListingNames.BEDROOMS;
-	static final String SELECT_PRICE_BOUNDS = "SELECT MIN(" + SqliteListingNames.PRICE + ") AS min_price, MAX("
+	
+			static final String SELECT_PRICE_BOUNDS = "SELECT MIN(" + SqliteListingNames.PRICE + ") AS min_price, MAX("
 			+ SqliteListingNames.PRICE + ") AS max_price FROM " + SqliteListingNames.TABLE;
 
 	static final String CREATE_TABLE = """
@@ -59,12 +62,26 @@ final class SqliteListingSchema {
 				%s TEXT,
 				PRIMARY KEY (%s, %s)
 			)
-			""".formatted(SqliteListingNames.TABLE, SqliteListingNames.SOURCE, SqliteListingNames.ID,
-			SqliteListingNames.ADDRESS, SqliteListingNames.CITY, SqliteListingNames.STATE, SqliteListingNames.ZIP,
-			SqliteListingNames.PRICE, SqliteListingNames.BEDROOMS, SqliteListingNames.BATHROOMS,
-			SqliteListingNames.SQFT, SqliteListingNames.LATITUDE, SqliteListingNames.LONGITUDE,
-			SqliteListingNames.LISTED_DATE, SqliteListingNames.STATUS, SqliteListingNames.DESCRIPTION,
-			SqliteListingNames.SOURCE, SqliteListingNames.ID);
+			""".formatted(
+				SqliteListingNames.TABLE, 
+				SqliteListingNames.SOURCE, 
+				SqliteListingNames.ID,
+			SqliteListingNames.ADDRESS, 
+			SqliteListingNames.CITY, 
+			SqliteListingNames.STATE, 
+			SqliteListingNames.ZIP,
+			SqliteListingNames.PRICE, 
+			SqliteListingNames.BEDROOMS, 
+			SqliteListingNames.BATHROOMS,
+			SqliteListingNames.SQFT, 
+			SqliteListingNames.LATITUDE, 
+			SqliteListingNames.LONGITUDE,
+			SqliteListingNames.LISTED_DATE, 
+			SqliteListingNames.STATUS, 
+			SqliteListingNames.DESCRIPTION,
+			SqliteListingNames.SOURCE, 
+			SqliteListingNames.ID
+		);
       
 	static final String CREATE_CITY_PRICE_INDEX = "CREATE INDEX IF NOT EXISTS idx_listings_city_price ON "
 			+ SqliteListingNames.TABLE + "(" + SqliteListingNames.CITY + " COLLATE NOCASE, "

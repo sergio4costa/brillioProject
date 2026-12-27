@@ -173,11 +173,24 @@ public class SqliteListingRepository implements ListingRepository {
 
 	@Override
 	public void insert(Listing listing) {
-		jdbcTemplate.update(INSERT_LISTING,
-				listing.source(), listing.id(), listing.address(), listing.city(), listing.state(), listing.zip(),
-				listing.price(), listing.bedrooms(), listing.bathrooms(), listing.sqft(), listing.latitude(),
-				listing.longitude(), listing.listedDate() == null ? null : listing.listedDate().toString(),
-				listing.status(), listing.description());
+		jdbcTemplate.update(
+			INSERT_LISTING,
+			listing.source(), 
+			listing.id(), 
+			listing.address(), 
+			listing.city(), 
+			listing.state(), 
+			listing.zip(),
+			listing.price(), 
+			listing.bedrooms(), 
+			listing.bathrooms(), 
+			listing.sqft(), 
+			listing.latitude(),
+			listing.longitude(), 
+			listing.listedDate() == null ? null : listing.listedDate().toString(),
+			listing.status(), 
+			listing.description()
+		);
 	}
 
 	private Listing mapListing(ResultSet resultSet, int rowNumber) throws SQLException {
